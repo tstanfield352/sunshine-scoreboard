@@ -145,6 +145,68 @@ button, input, select { font: inherit; color: inherit; }
 .conn { position: absolute; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); font: 500 12px var(--text); color: var(--ink-dim); opacity: .0; transition: opacity .3s; }
 #display:hover .conn { opacity: .8; }
 
+/* ---------- HALFTIME TAKEOVER ---------- */
+.ht { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 5; display: grid; grid-template-rows: 190px 1fr 110px; overflow: hidden;
+  background:
+    linear-gradient(105deg, color-mix(in srgb, var(--L1) 55%, transparent) 0 18%, transparent 42%),
+    linear-gradient(-105deg, color-mix(in srgb, var(--R1) 55%, transparent) 0 18%, transparent 42%),
+    #080b13;
+  animation: htIn .7s ease-out; }
+.ht[hidden] { display: none !important; }
+@keyframes htIn { from { opacity: 0; } to { opacity: 1; } }
+.ht::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(115deg, rgba(255,255,255,.03) 0 2px, transparent 2px 46px); }
+.ht::after { content: ""; position: absolute; top: 0; bottom: 0; width: 520px; left: -600px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.06), transparent); transform: skewX(-18deg); animation: htSweep 7s ease-in-out infinite; }
+@keyframes htSweep { 0% { left: -600px; } 45%, 100% { left: 2100px; } }
+.ht > * { position: relative; z-index: 1; }
+.ht-head { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.ht-kicker { font: 600 26px var(--text); letter-spacing: .5em; color: var(--ink-dim); text-transform: uppercase; padding-left: .5em; }
+.ht-title { font-size: 150px; font-weight: 900; line-height: .85; letter-spacing: .14em; padding-left: .14em; text-transform: uppercase; color: var(--ink);
+  background: linear-gradient(90deg, var(--LC2), #fff 40%, #fff 60%, var(--RC2)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.ht-body { display: grid; grid-template-columns: 540px 1fr 540px; }
+.ht-team { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6px 40px 0; animation: htRise .8s ease-out both; }
+.ht-team.r { animation-delay: .1s; }
+@keyframes htRise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+.ht-logo { width: 150px; height: 150px; object-fit: contain; filter: drop-shadow(0 10px 30px rgba(0,0,0,.5)); }
+.ht-logo[hidden] { display: none !important; }
+.ht-school { margin-top: 10px; font-size: 32px; font-weight: 600; letter-spacing: .22em; color: var(--c2); text-transform: uppercase; white-space: nowrap; }
+.ht-school b { font-weight: 900; margin-right: .4em; letter-spacing: .06em; }
+.ht-school b:empty { display: none; }
+.ht-mascot { font-size: 84px; font-weight: 900; line-height: .9; text-transform: uppercase; white-space: nowrap; }
+.ht-score { font-size: 210px; font-weight: 800; line-height: .82; margin-top: 14px; font-variant-numeric: tabular-nums; }
+.ht-team.lead .ht-score { color: var(--c2); text-shadow: 0 0 60px color-mix(in srgb, var(--c2) 45%, transparent); }
+.ht-leaders { margin-top: 26px; width: 100%; display: grid; gap: 12px; }
+.ht-ld { display: grid; grid-template-columns: 92px 1fr; align-items: center; text-align: left; border-top: 2px solid var(--line); padding-top: 10px; }
+.ht-team.r .ht-ld { grid-template-columns: 1fr 92px; text-align: right; }
+.ht-team.r .ht-ld .k { order: 2; }
+.ht-ld .k { font: 700 18px var(--text); letter-spacing: .2em; color: var(--c2); }
+.ht-ld .n { font-size: 32px; font-weight: 800; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; }
+.ht-ld .v { font: 500 20px var(--text); color: var(--ink-dim); margin-top: 4px; white-space: nowrap; }
+.ht-mid { display: flex; flex-direction: column; align-items: center; padding: 0 40px; border-left: 2px solid var(--line); border-right: 2px solid var(--line); background: rgba(0,0,0,.28); }
+.ht-lines { display: flex; gap: 14px; margin: 18px 0 22px; min-height: 76px; }
+.ht-q { display: grid; grid-template-columns: auto auto auto; align-items: baseline; gap: 14px; padding: 8px 22px; border: 2px solid var(--line); border-radius: 8px; background: var(--rail); font-variant-numeric: tabular-nums; }
+.ht-q .ql { font: 700 18px var(--text); letter-spacing: .2em; color: var(--ink-dim); grid-column: 1 / -1; text-align: center; }
+.ht-q .qs { font-size: 40px; font-weight: 800; line-height: 1; }
+.ht-q .qd { color: var(--ink-dim); font-size: 30px; }
+.ht-stats { width: 100%; display: grid; gap: 16px; }
+.ht-row { display: grid; grid-template-columns: 150px 1fr 150px; align-items: center; column-gap: 20px; animation: htRise .6s ease-out both; }
+.ht-row .lv, .ht-row .rv { font-size: 46px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.ht-row .rv { text-align: right; }
+.ht-row .lv.win { color: var(--LC2); } .ht-row .rv.win { color: var(--RC2); }
+.ht-row .mid { display: grid; gap: 8px; }
+.ht-row .lab { font: 700 19px var(--text); letter-spacing: .24em; color: var(--ink-dim); text-align: center; text-transform: uppercase; }
+.ht-row .bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--line); gap: 4px; }
+.ht-row .bar i { display: block; height: 100%; transition: width 1s ease; }
+.ht-row .bar i:first-child { background: var(--LC2); border-radius: 7px 0 0 7px; }
+.ht-row .bar i:last-child { background: var(--RC2); border-radius: 0 7px 7px 0; }
+.ht-empty { margin: auto; font-size: 54px; font-weight: 800; letter-spacing: .12em; color: var(--ink-dim); text-transform: uppercase; text-align: center; }
+.ht-foot { display: flex; align-items: center; justify-content: space-between; padding: 0 72px; border-top: 2px solid var(--line); background: rgba(13,17,27,.85); }
+.ht-foot .ev { font-size: 36px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.ht-foot .sub { font: 500 22px var(--text); color: var(--ink-dim); letter-spacing: .04em; }
+.ht-foot .next { font-size: 34px; font-weight: 800; letter-spacing: .2em; color: var(--fsu-gold); text-transform: uppercase; }
+.ht-foot .next i { font-style: normal; display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--live); margin-right: 16px; vertical-align: middle; animation: pulse 1s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .ht, .ht::after, .ht-team, .ht-row, .ht-foot .next i { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .score.bump, .flagchip, .rz, .status-pill.live, .banner span.in { animation: none; } .flash.on { animation-duration: .01s; animation-delay: 0s; } }
 
 /* ---------- CONTROL PANEL ---------- */
@@ -444,7 +506,8 @@ import { firebaseConfig } from "./firebase-config.js";
     rail.append(TL.w, banner, TR.w);
 
     stage.append(top, field, rail);
-    return { stage, evT, evS, pill, srcNote, wp, wpL, wpR, wpLi, wpRi, fb, ezL, ezR, los, ltg, ball, drive, rz, center, lastPlayShown: "", L, R, period, clock, dd, spot, flag, TL, TR, banner, lastFlashAt: 0, shown: { uf: null, fsu: null } };
+    const HT = buildHalftime(); stage.append(HT.root);
+    return { stage, evT, evS, pill, srcNote, wp, wpL, wpR, wpLi, wpRi, fb, ezL, ezR, los, ltg, ball, drive, rz, center, lastPlayShown: "", L, R, period, clock, dd, spot, flag, TL, TR, banner, HT, lastFlashAt: 0, shown: { uf: null, fsu: null } };
   }
 
   function paintStage(V, st) {
@@ -535,6 +598,7 @@ import { firebaseConfig } from "./firebase-config.js";
       V.wpRi.style.width = ((1 - lp) * 100) + "%"; V.wpRi.style.background = TEAMS[st.right].c2;
     } else V.wp.hidden = true;
     paintClock(V, st);
+    paintHalftime(V, st);
   }
   function paintClock(V, st) {
     const ms = remaining(st);
@@ -553,6 +617,104 @@ import { firebaseConfig } from "./firebase-config.js";
     if (varCache[v]) return varCache[v];
     const name = v.slice(4, -1);
     return (varCache[v] = getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#333");
+  }
+
+  // ---------- halftime takeover ----------
+  const HT_STATS = [
+    ["totalYards", "Total yards"], ["netPassingYards", "Passing yards"], ["rushingYards", "Rushing yards"],
+    ["firstDowns", "First downs"], ["thirdDownEff", "3rd down"], ["turnovers", "Turnovers", true], ["possessionTime", "Possession"]
+  ];
+  const HT_LEAD = [["passingYards", "PASS"], ["rushingYards", "RUSH"], ["receivingYards", "REC"]];
+  function buildHalftime() {
+    const root = el("div", "ht"); root.hidden = true;
+    const head = el("div", "ht-head");
+    const kicker = el("div", "ht-kicker", ""); const title = el("div", "ht-title", "Halftime");
+    head.append(kicker, title);
+    const body = el("div", "ht-body");
+    const mkT = (side) => {
+      const t = el("div", "ht-team " + side);
+      const logo = el("img", "ht-logo"); logo.alt = ""; logo.addEventListener("error", () => { logo.hidden = true; });
+      const school = el("div", "ht-school"); const rank = el("b"); const sname = el("span"); school.append(rank, sname);
+      const mascot = el("div", "ht-mascot"); const score = el("div", "ht-score", "0");
+      const leaders = el("div", "ht-leaders");
+      t.append(logo, school, mascot, score, leaders);
+      return { t, logo, rank, sname, mascot, score, leaders };
+    };
+    const L = mkT("l"), R = mkT("r");
+    const mid = el("div", "ht-mid"); const lines = el("div", "ht-lines"); const stats = el("div", "ht-stats");
+    const empty = el("div", "ht-empty", "Second half coming up");
+    mid.append(lines, stats, empty);
+    body.append(L.t, mid, R.t);
+    const foot = el("div", "ht-foot");
+    const fl = el("div"); const ev = el("div", "ev"); const sub = el("div", "sub"); fl.append(ev, sub);
+    const next = el("div", "next"); next.innerHTML = "<i></i>Second half up next";
+    foot.append(fl, next);
+    root.append(head, body, foot);
+    return { root, kicker, L, R, lines, stats, empty, ev, sub, sig: "" };
+  }
+  function htNum(key, v) {
+    v = String(v == null ? "" : v);
+    if (key === "possessionTime") { const m = /^(\d+):(\d{2})$/.exec(v); return m ? (+m[1]) * 60 + (+m[2]) : 0; }
+    if (key === "thirdDownEff") { const m = /^(\d+)-(\d+)$/.exec(v); return m && +m[2] ? (+m[1]) / (+m[2]) : 0; }
+    return parseFloat(v) || 0;
+  }
+  function paintHalftime(V, st) {
+    const H = V.HT, on = st.period === "HALF";
+    H.root.hidden = !on;
+    if (!on) { H.sig = ""; return; }
+    const lk = st.left, rk = st.right, lt = TEAMS[lk], rt = TEAMS[rk];
+    H.root.style.setProperty("--L1", getVar(lt.c1)); H.root.style.setProperty("--R1", getVar(rt.c1));
+    H.root.style.setProperty("--LC2", getVar(lt.c2)); H.root.style.setProperty("--RC2", getVar(rt.c2));
+    H.kicker.textContent = st.title || "";
+    H.ev.textContent = st.title || ""; H.sub.textContent = st.sub || "";
+    const ht = st.ht || null;
+    [[H.L, lk, lt, rk], [H.R, rk, rt, lk]].forEach(([P, key, t, other]) => {
+      P.t.style.setProperty("--c2", t.c2);
+      if (P.logo.dataset.src !== t.logo) { P.logo.dataset.src = t.logo; P.logo.hidden = false; P.logo.src = t.logo; }
+      const rk2 = st.ranks && st.ranks[key]; P.rank.textContent = rk2 ? "#" + rk2 : "";
+      P.sname.textContent = t.school; P.mascot.textContent = t.mascot;
+      P.score.textContent = String(st.score[key]);
+      P.t.classList.toggle("lead", st.score[key] > st.score[other]);
+      const ld = ht && ht.leaders && ht.leaders[key];
+      const sig = JSON.stringify(ld || null);
+      if (P.leaders.dataset.sig !== sig) {
+        P.leaders.dataset.sig = sig; P.leaders.innerHTML = "";
+        HT_LEAD.forEach(([cat, lab]) => {
+          const x = ld && ld[cat]; if (!x) return;
+          const row = el("div", "ht-ld"); const k = el("div", "k", lab); const box = el("div");
+          box.append(el("div", "n", x.name), el("div", "v", x.line)); row.append(k, box); P.leaders.append(row);
+        });
+      }
+    });
+    // quarter-by-quarter
+    const ll = st.lines && st.lines[lk], rl = st.lines && st.lines[rk];
+    const lsig = JSON.stringify([ll, rl]);
+    if (H.lines.dataset.sig !== lsig) {
+      H.lines.dataset.sig = lsig; H.lines.innerHTML = "";
+      if (ll && rl) for (let i = 0; i < Math.min(2, ll.length, rl.length); i++) {
+        const q = el("div", "ht-q"); q.append(el("div", "ql", ord(i + 1) + " QTR"), el("span", "qs", String(ll[i])), el("span", "qd", "–"), el("span", "qs", String(rl[i])));
+        H.lines.append(q);
+      }
+    }
+    // team stat comparison
+    const sl = ht && ht.stats && ht.stats[lk], sr = ht && ht.stats && ht.stats[rk];
+    const ssig = JSON.stringify([sl, sr, lk]);
+    H.empty.hidden = !!(sl && sr);
+    if (H.stats.dataset.sig !== ssig) {
+      H.stats.dataset.sig = ssig; H.stats.innerHTML = "";
+      if (sl && sr) HT_STATS.forEach(([key, lab, lowWins], i) => {
+        if (sl[key] == null || sr[key] == null) return;
+        const a = htNum(key, sl[key]), b = htNum(key, sr[key]);
+        const row = el("div", "ht-row"); row.style.animationDelay = (0.25 + i * 0.07) + "s";
+        const lv = el("div", "lv", String(sl[key]).replace("-", "/")), rv = el("div", "rv", String(sr[key]).replace("-", "/"));
+        if (a !== b) ((lowWins ? a < b : a > b) ? lv : rv).classList.add("win");
+        const mid = el("div", "mid"); const bar = el("div", "bar"); const li = el("i"), ri = el("i");
+        const tot = a + b; const pa = tot > 0 ? a / tot * 100 : 50;
+        li.style.width = pa + "%"; ri.style.width = (100 - pa) + "%";
+        bar.append(li, ri); mid.append(el("div", "lab", lab), bar);
+        row.append(lv, mid, rv); H.stats.append(row);
+      });
+    }
   }
 
   // TV overscan: add ?safe=5 to the display URL to pull the board 5% in from every edge
@@ -716,13 +878,14 @@ import { firebaseConfig } from "./firebase-config.js";
     const c = ev.competitions[0];
     const st = c.status || {}; const type = st.type || {};
     const sit = c.situation || {};
-    const out = { score: { uf: 0, fsu: 0 }, timeouts: { uf: 3, fsu: 3 }, records: {}, ranks: {}, at: now() };
+    const out = { score: { uf: 0, fsu: 0 }, timeouts: { uf: 3, fsu: 3 }, records: {}, ranks: {}, lines: {}, at: now() };
     let home = "", away = "";
     c.competitors.forEach(t => {
       const k = keyForEspn(t.team && t.team.id); if (!k) return;
       out.score[k] = Number(t.score) || 0;
       const rec = (t.records || []).find(r => r.type === "total");
       if (rec) out.records[k] = rec.summary;
+      out.lines[k] = (t.linescores || []).map(l => Number(l.value) || 0);
       const rank = Number(t.curatedRank && t.curatedRank.current);
       if (rank >= 1 && rank <= 25) out.ranks[k] = rank; // ESPN uses 99 for unranked
       if (t.homeAway === "home") home = k; else away = k;
@@ -768,6 +931,29 @@ import { firebaseConfig } from "./firebase-config.js";
     return out;
   }
 
+  // halftime stats: team box score + game leaders from ESPN's free game summary
+  let HTDATA = null, lastSummary = 0;
+  async function fetchSummary() {
+    lastSummary = Date.now();
+    try {
+      const r = await fetch(ESPN_SB.replace("/scoreboard", "/summary") + "?event=" + S.gameId + "&_=" + Math.floor(Date.now() / 15000), { cache: "no-store" });
+      if (!r.ok) return;
+      const j = await r.json();
+      const out = { stats: {}, leaders: {} };
+      ((j.boxscore && j.boxscore.teams) || []).forEach(t => {
+        const k = keyForEspn(t.team && t.team.id); if (!k) return;
+        const m = {}; (t.statistics || []).forEach(x => { m[x.name] = x.displayValue; }); out.stats[k] = m;
+      });
+      (j.leaders || []).forEach(L => {
+        const k = keyForEspn(L.team && L.team.id); if (!k) return;
+        const m = {};
+        (L.leaders || []).forEach(c => { const l = c.leaders && c.leaders[0]; if (l && l.athlete) m[c.name] = { name: l.athlete.shortName || l.athlete.displayName, line: l.displayValue || "" }; });
+        out.leaders[k] = m;
+      });
+      HTDATA = out; render();
+    } catch (e) {}
+  }
+
   async function pollLive() {
     clearTimeout(liveTimer);
     if (S.source !== "auto") { liveTimer = setTimeout(pollLive, 5000); return; }
@@ -796,6 +982,7 @@ import { firebaseConfig } from "./firebase-config.js";
         if (!next.lastScore && LIVE.lastScore) next.lastScore = LIVE.lastScore;
       }
       LIVE = next; liveErr = 0; lastFetchOk = Date.now();
+      if (next.period === "HALF" && Date.now() - lastSummary > 15000) fetchSummary();
       render();
     } catch (e) {
       liveErr++;
@@ -817,7 +1004,7 @@ import { firebaseConfig } from "./firebase-config.js";
     v.srcNote = liveNote();
     if (S.source === "auto" && LIVE) {
       Object.assign(v, {
-        score: LIVE.score, timeouts: LIVE.timeouts, records: LIVE.records, ranks: LIVE.ranks,
+        score: LIVE.score, timeouts: LIVE.timeouts, records: LIVE.records, ranks: LIVE.ranks, lines: LIVE.lines, ht: HTDATA,
         period: LIVE.period, periodLabel: LIVE.periodLabel, clockText: LIVE.clockText,
         running: false, isLive: LIVE.state === "in" && LIVE.period !== "HALF",
         poss: LIVE.poss, ddText: LIVE.ddText, spotText: LIVE.spotText,
