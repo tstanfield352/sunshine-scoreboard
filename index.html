@@ -261,15 +261,21 @@ button, input, select { font: inherit; color: inherit; }
 @keyframes fnPop { from { opacity: 0; scale: .2; } to { opacity: 1; scale: 1; } }
 .fn-team .ht-leaders { margin-top: 14px; gap: 8px; }
 .fn-team .ht-ld { padding-top: 8px; }
-.fn-mid { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 22px; padding: 4px 40px 0; border-left: 2px solid var(--line); border-right: 2px solid var(--line); background: rgba(0,0,0,.3); }
+.fn-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 24px 40px; min-height: 0; overflow: hidden; border-left: 2px solid var(--line); border-right: 2px solid var(--line); background: rgba(0,0,0,.3); }
 .fn-line { border-collapse: collapse; font-variant-numeric: tabular-nums; animation: htRise .6s ease-out .5s both; }
 .fn-line th { font: 700 18px var(--text); letter-spacing: .2em; color: var(--ink-dim); padding: 0 18px 6px; text-align: center; }
 .fn-line td { font-size: 44px; font-weight: 800; line-height: 1.1; padding: 2px 18px; text-align: center; border-top: 2px solid var(--line); }
 .fn-line td:first-child { text-align: left; font-size: 34px; letter-spacing: .1em; color: var(--c2); }
 .fn-line td:last-child, .fn-line th:last-child { background: rgba(255,255,255,.06); }
 .fn-line tr.win td:last-child { color: var(--c2); }
-.fn .ht-stats { gap: 12px; }
-.fn .ht-row .lv, .fn .ht-row .rv { font-size: 40px; }
+/* stat rows scale with how many there are: --rows sets the spacing, --fs shrinks everything if they would overflow the box */
+.fn .ht-stats { --fs: 1; width: 100%; max-width: 720px; gap: calc(clamp(8px, 200px / var(--rows, 6), 26px) * var(--fs)); }
+.fn .ht-row { grid-template-columns: 130px 1fr 130px; column-gap: calc(24px * var(--fs)); }
+.fn .ht-row .lv, .fn .ht-row .rv { font-size: calc(40px * var(--fs)); }
+.fn .ht-row .lv { text-align: right; } .fn .ht-row .rv { text-align: left; }
+.fn .ht-row .mid { gap: calc(8px * var(--fs)); }
+.fn .ht-row .lab { font-size: calc(19px * var(--fs)); }
+.fn .ht-row .bar { height: calc(14px * var(--fs)); }
 .fn-empty { margin: auto; text-align: center; font-size: 54px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim); line-height: 1.15; }
 .fn-empty b { display: block; color: var(--W2); font-size: 84px; }
 .fn-foot { display: flex; align-items: center; justify-content: space-between; padding: 0 72px; border-top: 2px solid var(--line); background: rgba(13,17,27,.85); }
@@ -992,6 +998,7 @@ import { firebaseConfig } from "./firebase-config.js";
         bar.append(li, ri); mid.append(el("div", "lab", lab), bar);
         row.append(lv, mid, rv); F.stats.append(row);
       });
+      fitStats(F);
     }
 
     // celebration
@@ -1000,6 +1007,22 @@ import { firebaseConfig } from "./firebase-config.js";
     if (fresh) F.fx.start(cols, winKey === lk ? 1920 * .2 : winKey === rk ? 1920 * .8 : 960);
     else F.fx.setColors(cols);
     F.entered = sig;
+  }
+
+  // keep the stat rows inside the middle box however many there are
+  function fitStats(F) {
+    const S2 = F.stats, mid = S2.parentNode;
+    S2.style.setProperty("--rows", Math.max(1, S2.children.length));
+    S2.style.setProperty("--fs", "1");
+    const cs = getComputedStyle(mid);
+    const room = mid.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const need = () => { const kids = [...mid.children].filter(k => !k.hidden && k.offsetHeight);
+      return kids.reduce((t, k) => t + k.offsetHeight, 0) + Math.max(0, kids.length - 1) * parseFloat(cs.rowGap || 0); };
+    for (let i = 0, fs = 1, n; i < 6 && room > 0 && (n = need()) > room + 1; i++) {
+      fs = Math.max(0.5, fs * Math.min(0.97, room / n));
+      S2.style.setProperty("--fs", fs.toFixed(3));
+      if (fs === 0.5) break;
+    }
   }
 
   // ?preview=final shows the win screen with sample numbers, for rehearsing the end of the game
