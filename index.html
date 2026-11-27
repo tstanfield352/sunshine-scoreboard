@@ -377,6 +377,10 @@ a { color: var(--fsu-gold); }
     </div>
 
     <div class="preview" id="previewBox"><div class="stage" id="stagePreview"></div></div>
+    <div class="btns" style="margin-top:-6px">
+      <button class="b" id="tdPreviewBtn" type="button">&#9654; Preview Gators touchdown</button>
+      <span class="note" style="align-self:center;margin:0">Plays on this preview only. TVs won't see it.</span>
+    </div>
 
     <div class="card" id="sourceCard">
       <h2>Score source</h2>
@@ -1122,6 +1126,12 @@ import { firebaseConfig } from "./firebase-config.js";
 
   const mainV = buildStage($("stageMain"));
   const prevV = buildStage($("stagePreview"));
+  // touchdown preview: the button plays it on the control preview only; ?preview=td loops it on the full screen
+  $("tdPreviewBtn").addEventListener("click", () => gatorTD(prevV, view()));
+  if (/[?&]preview=td\b/.test(location.search)) {
+    const loopTD = () => gatorTD(mainV, view());
+    setTimeout(loopTD, 1500); setInterval(loopTD, TD_MS + 2500);
+  }
 
   // ---------- control build ----------
   const cards = {};
