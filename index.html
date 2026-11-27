@@ -207,6 +207,75 @@ button, input, select { font: inherit; color: inherit; }
 .ht-foot .next { font-size: 34px; font-weight: 800; letter-spacing: .2em; color: var(--fsu-gold); text-transform: uppercase; }
 .ht-foot .next i { font-style: normal; display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--live); margin-right: 16px; vertical-align: middle; animation: pulse 1s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .ht, .ht::after, .ht-team, .ht-row, .ht-foot .next i { animation: none; } }
+
+/* ---------- FINAL / WIN TAKEOVER ---------- */
+.fn { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 6; display: grid; grid-template-rows: 230px 1fr 110px; overflow: hidden;
+  background:
+    radial-gradient(900px 620px at var(--wx, 50%) 46%, color-mix(in srgb, var(--W1) 60%, transparent), transparent 70%),
+    linear-gradient(105deg, color-mix(in srgb, var(--L1) 40%, transparent) 0 14%, transparent 40%),
+    linear-gradient(-105deg, color-mix(in srgb, var(--R1) 40%, transparent) 0 14%, transparent 40%),
+    #06080e;
+  animation: htIn .8s ease-out; }
+.fn[hidden] { display: none !important; }
+.fn::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(115deg, rgba(255,255,255,.03) 0 2px, transparent 2px 46px); }
+.fn::after { content: ""; position: absolute; top: 0; bottom: 0; width: 520px; left: -600px; pointer-events: none; z-index: 2;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent); transform: skewX(-18deg); animation: htSweep 6s ease-in-out infinite; }
+.fn > * { position: relative; z-index: 1; }
+.fn canvas.fx { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 3; pointer-events: none; }
+.fn-head { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.fn-kicker { font: 700 28px var(--text); letter-spacing: .5em; padding-left: .5em; color: var(--W2); text-transform: uppercase; animation: htRise .6s ease-out both; }
+.fn-title { font-size: 168px; font-weight: 900; line-height: .85; letter-spacing: .08em; padding-left: .08em; text-transform: uppercase; white-space: nowrap;
+  background: linear-gradient(100deg, var(--W2) 0 30%, #fff 45%, #fff 55%, var(--W2) 70% 100%); background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 10px 40px color-mix(in srgb, var(--W2) 45%, transparent));
+  animation: fnSlam .9s cubic-bezier(.2,1.4,.4,1) both, fnShine 3.2s linear 1s infinite; }
+@keyframes fnSlam { 0% { opacity: 0; transform: scale(2.4); } 60% { opacity: 1; } 100% { opacity: 1; transform: scale(1); } }
+@keyframes fnShine { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+.fn-body { display: grid; grid-template-columns: 540px 1fr 540px; }
+.fn-team { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 40px; animation: htRise .8s ease-out .3s both; transition: opacity .6s, filter .6s; }
+.fn-team.r { animation-delay: .4s; }
+.fn-team.lose { opacity: .55; filter: saturate(.35); }
+.fn-logowrap { position: relative; width: 160px; height: 160px; display: grid; place-items: center; }
+.fn-rays { position: absolute; left: 50%; top: 50%; width: 420px; height: 420px; margin: -210px 0 0 -210px; border-radius: 50%; display: none;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--c2) 38%, transparent) 0 8deg, transparent 8deg 22deg);
+  -webkit-mask: radial-gradient(closest-side, #000 25%, transparent 100%); mask: radial-gradient(closest-side, #000 25%, transparent 100%);
+  animation: fnSpin 14s linear infinite; }
+.fn-team.win .fn-rays { display: block; }
+@keyframes fnSpin { to { transform: rotate(360deg); } }
+.fn-logo { position: relative; width: 160px; height: 160px; object-fit: contain; filter: drop-shadow(0 10px 30px rgba(0,0,0,.55)); }
+.fn-logo[hidden] { display: none !important; }
+.fn-team.win .fn-logo { animation: fnBob 2.4s ease-in-out infinite; }
+@keyframes fnBob { 0%,100% { transform: translateY(0) scale(1.05); } 50% { transform: translateY(-12px) scale(1.12); } }
+.fn-school { margin-top: 12px; font-size: 30px; font-weight: 600; letter-spacing: .22em; color: var(--c2); text-transform: uppercase; white-space: nowrap; }
+.fn-school b { font-weight: 900; margin-right: .4em; letter-spacing: .06em; }
+.fn-school b:empty { display: none; }
+.fn-mascot { font-size: 76px; font-weight: 900; line-height: .9; text-transform: uppercase; white-space: nowrap; }
+.fn-score { font-size: 200px; font-weight: 800; line-height: .82; margin-top: 12px; font-variant-numeric: tabular-nums; }
+.fn-team.win .fn-score { color: var(--c2); text-shadow: 0 0 70px color-mix(in srgb, var(--c2) 55%, transparent); animation: fnGlow 1.8s ease-in-out infinite alternate; }
+@keyframes fnGlow { from { text-shadow: 0 0 30px color-mix(in srgb, var(--c2) 35%, transparent); } to { text-shadow: 0 0 90px color-mix(in srgb, var(--c2) 70%, transparent); } }
+.fn-rec { margin-top: 8px; font-size: 30px; font-weight: 600; letter-spacing: .14em; color: var(--ink-dim); min-height: 36px; }
+.fn-badge { position: absolute; top: -6px; right: 70px; font-size: 26px; font-weight: 900; letter-spacing: .2em; color: #111; background: var(--c2); padding: 4px 16px; border-radius: 6px; transform: rotate(8deg); display: none; animation: fnPop .5s cubic-bezier(.2,1.6,.4,1) 1.2s both; }
+.fn-team.r .fn-badge { right: auto; left: 70px; transform: rotate(-8deg); }
+.fn-team.win .fn-badge { display: block; }
+@keyframes fnPop { from { opacity: 0; scale: .2; } to { opacity: 1; scale: 1; } }
+.fn-team .ht-leaders { margin-top: 18px; gap: 10px; }
+.fn-mid { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 22px; padding: 4px 40px 0; border-left: 2px solid var(--line); border-right: 2px solid var(--line); background: rgba(0,0,0,.3); }
+.fn-line { border-collapse: collapse; font-variant-numeric: tabular-nums; animation: htRise .6s ease-out .5s both; }
+.fn-line th { font: 700 18px var(--text); letter-spacing: .2em; color: var(--ink-dim); padding: 0 18px 6px; text-align: center; }
+.fn-line td { font-size: 44px; font-weight: 800; line-height: 1.1; padding: 2px 18px; text-align: center; border-top: 2px solid var(--line); }
+.fn-line td:first-child { text-align: left; font-size: 34px; letter-spacing: .1em; color: var(--c2); }
+.fn-line td:last-child, .fn-line th:last-child { background: rgba(255,255,255,.06); }
+.fn-line tr.win td:last-child { color: var(--c2); }
+.fn .ht-stats { gap: 12px; }
+.fn .ht-row .lv, .fn .ht-row .rv { font-size: 40px; }
+.fn-empty { margin: auto; text-align: center; font-size: 54px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim); line-height: 1.15; }
+.fn-empty b { display: block; color: var(--W2); font-size: 84px; }
+.fn-foot { display: flex; align-items: center; justify-content: space-between; padding: 0 72px; border-top: 2px solid var(--line); background: rgba(13,17,27,.85); }
+.fn-foot .ev { font-size: 36px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.fn-foot .sub { font: 500 22px var(--text); color: var(--ink-dim); letter-spacing: .04em; }
+.fn-foot .thx { font-size: 34px; font-weight: 800; letter-spacing: .2em; color: var(--W2); text-transform: uppercase; }
+@media (prefers-reduced-motion: reduce) { .fn, .fn::after, .fn-title, .fn-kicker, .fn-team, .fn-rays, .fn-logo, .fn-score, .fn-badge, .fn-line { animation: none !important; } .fn canvas.fx { display: none; } }
 @media (prefers-reduced-motion: reduce) { .score.bump, .flagchip, .rz, .status-pill.live, .banner span.in { animation: none; } .flash.on { animation-duration: .01s; animation-delay: 0s; } }
 
 /* ---------- CONTROL PANEL ---------- */
@@ -350,7 +419,9 @@ a { color: var(--fsu-gold); }
         <div class="btns">
           <button class="b" id="textApply">Update text</button>
           <button class="b" id="swapSides">Swap home / away sides</button>
+          <button class="b" id="winBtn" type="button">Win screen at Final</button>
         </div>
+        <p class="note" style="margin:0">The win screen takes over the display when the game goes Final. Preview it any time by adding <code>?preview=final</code> to the display link.</p>
         <div class="err" id="cpErr"></div>
       </div>
 
@@ -403,6 +474,7 @@ import { firebaseConfig } from "./firebase-config.js";
       lastScore: null,   // {team, pts, at}
       source: "auto",            // "auto" = live ESPN data, "manual" = control panel
       bannerMode: "lastplay",    // "lastplay" | "text"
+      winScreen: true,           // full-screen win celebration when the game is Final
       gameId: "401856759",
       gameDate: "20261127",
       rev: 0
@@ -444,6 +516,7 @@ import { firebaseConfig } from "./firebase-config.js";
     ["distance", "ballOn", "title", "sub", "banner", "poss"].forEach(k => { o[k] = String(o[k] ?? "").slice(0, 120); });
     if (o.source !== "manual") o.source = "auto";
     if (o.bannerMode !== "text") o.bannerMode = "lastplay";
+    o.winScreen = o.winScreen !== false;
     o.gameId = /^\d{6,12}$/.test(String(o.gameId)) ? String(o.gameId) : d.gameId;
     o.gameDate = /^\d{8}$/.test(String(o.gameDate)) ? String(o.gameDate) : d.gameDate;
     if (o.poss && !TEAMS[o.poss]) o.poss = "";
@@ -507,7 +580,8 @@ import { firebaseConfig } from "./firebase-config.js";
 
     stage.append(top, field, rail);
     const HT = buildHalftime(); stage.append(HT.root);
-    return { stage, evT, evS, pill, srcNote, wp, wpL, wpR, wpLi, wpRi, fb, ezL, ezR, los, ltg, ball, drive, rz, center, lastPlayShown: "", L, R, period, clock, dd, spot, flag, TL, TR, banner, HT, lastFlashAt: 0, shown: { uf: null, fsu: null } };
+    const FN = buildFinal(); stage.append(FN.root);
+    return { stage, evT, evS, pill, srcNote, wp, wpL, wpR, wpLi, wpRi, fb, ezL, ezR, los, ltg, ball, drive, rz, center, lastPlayShown: "", L, R, period, clock, dd, spot, flag, TL, TR, banner, HT, FN, lastFlashAt: 0, shown: { uf: null, fsu: null } };
   }
 
   function paintStage(V, st) {
@@ -605,6 +679,7 @@ import { firebaseConfig } from "./firebase-config.js";
     } else V.wp.hidden = true;
     paintClock(V, st);
     paintHalftime(V, st);
+    paintFinal(V, st);
   }
   function paintClock(V, st) {
     const ms = remaining(st);
@@ -723,6 +798,225 @@ import { firebaseConfig } from "./firebase-config.js";
     }
   }
 
+  // ---------- final / win takeover ----------
+  const FN_STATS = [
+    ["totalYards", "Total yards"], ["netPassingYards", "Passing yards"], ["rushingYards", "Rushing yards"],
+    ["firstDowns", "First downs"], ["thirdDownEff", "3rd down"], ["turnovers", "Turnovers", true]
+  ];
+  const REDUCED = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function buildFinal() {
+    const root = el("div", "fn"); root.hidden = true;
+    const head = el("div", "fn-head");
+    const kicker = el("div", "fn-kicker", "Final"); const title = el("div", "fn-title", "");
+    head.append(kicker, title);
+    const body = el("div", "fn-body");
+    const mkT = (side) => {
+      const t = el("div", "fn-team " + side);
+      const wrap = el("div", "fn-logowrap"); const rays = el("div", "fn-rays");
+      const logo = el("img", "fn-logo"); logo.alt = ""; logo.addEventListener("error", () => { logo.hidden = true; });
+      wrap.append(rays, logo);
+      const badge = el("div", "fn-badge", "WIN");
+      const school = el("div", "fn-school"); const rank = el("b"); const sname = el("span"); school.append(rank, sname);
+      const mascot = el("div", "fn-mascot"); const score = el("div", "fn-score", "0"); const rec = el("div", "fn-rec");
+      const leaders = el("div", "ht-leaders");
+      t.append(wrap, badge, school, mascot, score, rec, leaders);
+      return { t, logo, rank, sname, mascot, score, rec, leaders };
+    };
+    const L = mkT("l"), R = mkT("r");
+    const mid = el("div", "fn-mid"); const line = el("table", "fn-line"); const stats = el("div", "ht-stats");
+    const empty = el("div", "fn-empty");
+    mid.append(line, stats, empty);
+    body.append(L.t, mid, R.t);
+    const foot = el("div", "fn-foot");
+    const fl = el("div"); const ev = el("div", "ev"); const sub = el("div", "sub"); fl.append(ev, sub);
+    const thx = el("div", "thx", "Thanks for watching");
+    foot.append(fl, thx);
+    const cv = el("canvas", "fx"); cv.width = 1920; cv.height = 1080;
+    root.append(head, body, foot, cv);
+    return { root, kicker, title, L, R, line, stats, empty, ev, sub, cv, fx: null, entered: "" };
+  }
+
+  // count a score up from 0 when the win screen first appears
+  function countUp(node, to, ms) {
+    if (REDUCED || to <= 0) { node.textContent = String(to); return; }
+    const t0 = performance.now();
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+      node.textContent = String(Math.round(to * e));
+      if (p < 1 && node.dataset.target === String(to)) requestAnimationFrame(step);
+    };
+    node.dataset.target = String(to);
+    requestAnimationFrame(step);
+  }
+
+  // confetti + fireworks on a canvas inside the takeover; runs only while the takeover is visible
+  function Celebration(cv, root) {
+    const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+    let colors = ["#fff"], parts = [], sparks = [], raf = 0, last = 0, nextBurst = 0, nextRain = 0;
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const pick = () => colors[(Math.random() * colors.length) | 0];
+    function confetti(n, x, y, spread) {
+      for (let i = 0; i < n; i++) parts.push({
+        x: x != null ? x + rnd(-20, 20) : rnd(0, W), y: y != null ? y : rnd(-120, -10),
+        vx: x != null ? rnd(-spread, spread) : rnd(-60, 60), vy: y != null ? rnd(-1100, -500) : rnd(80, 220),
+        r: rnd(0, 6.28), vr: rnd(-8, 8), w: rnd(10, 18), h: rnd(6, 10), c: pick(), wob: rnd(0, 6.28), shape: Math.random() < .25 ? 1 : 0
+      });
+    }
+    function firework() {
+      const x = rnd(260, W - 260), y = rnd(120, 520), c = pick(), n = 70;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2, sp = rnd(220, 480);
+        sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, decay: rnd(.55, .85), c: Math.random() < .2 ? "#ffffff" : c });
+      }
+    }
+    function frame(t) {
+      raf = 0;
+      if (root.hidden || !cv.isConnected) { stop(); return; }
+      const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
+      if (t > nextRain && parts.length < 320) { confetti(4); nextRain = t + 90; }
+      if (t > nextBurst) { firework(); nextBurst = t + rnd(700, 1500); }
+      ctx.clearRect(0, 0, W, H);
+      parts = parts.filter(p => p.y < H + 40);
+      for (const p of parts) {
+        p.vy = Math.min(p.vy + 900 * dt, 260); p.vx *= 0.985; p.wob += dt * 5;
+        p.x += (p.vx + Math.sin(p.wob) * 40) * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+        if (p.shape) { ctx.beginPath(); ctx.arc(0, 0, p.h * .6, 0, 6.28); ctx.fill(); }
+        else { ctx.scale(1, Math.cos(p.wob)); ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+        ctx.restore();
+      }
+      ctx.globalCompositeOperation = "lighter";
+      sparks = sparks.filter(s => s.life > 0);
+      for (const s of sparks) {
+        s.vx *= 0.97; s.vy = s.vy * 0.97 + 260 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= s.decay * dt;
+        ctx.globalAlpha = Math.max(0, s.life); ctx.fillStyle = s.c;
+        ctx.beginPath(); ctx.arc(s.x, s.y, 3.2, 0, 6.28); ctx.fill();
+      }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+      raf = requestAnimationFrame(frame);
+    }
+    function start(cols, burstFromX) {
+      colors = cols;
+      if (REDUCED) return;
+      if (burstFromX != null) { confetti(140, burstFromX, H - 60, 520); confetti(60, W * .5, H - 60, 700); }
+      if (!raf) { last = 0; raf = requestAnimationFrame(frame); }
+    }
+    function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; parts = []; sparks = []; ctx.clearRect(0, 0, W, H); }
+    return { start, stop, setColors: (c) => { colors = c; } };
+  }
+
+  function paintFinal(V, st) {
+    const F = V.FN, on = st.period === "FINAL" && st.winScreen !== false;
+    F.root.hidden = !on;
+    if (!on) { F.entered = ""; if (F.fx) F.fx.stop(); return; }
+    const lk = st.left, rk = st.right, lt = TEAMS[lk], rt = TEAMS[rk];
+    const ls = st.score[lk], rs = st.score[rk];
+    const winKey = ls > rs ? lk : rs > ls ? rk : "";
+    const W = winKey ? TEAMS[winKey] : null;
+    F.root.style.setProperty("--L1", getVar(lt.c1)); F.root.style.setProperty("--R1", getVar(rt.c1));
+    F.root.style.setProperty("--LC2", getVar(lt.c2)); F.root.style.setProperty("--RC2", getVar(rt.c2));
+    F.root.style.setProperty("--W1", getVar(W ? W.c1 : "var(--line)")); F.root.style.setProperty("--W2", getVar(W ? W.c2 : "var(--ink)"));
+    F.root.style.setProperty("--wx", winKey === lk ? "18%" : winKey === rk ? "82%" : "50%");
+    F.kicker.textContent = "Final" + (st.periodLabel && /OT/.test(st.periodLabel) ? " / OT" : "") + (st.title ? " · " + st.title : "");
+    F.title.textContent = W ? W.mascot + " win!" : "Final";
+    F.ev.textContent = st.title || "";
+    F.sub.textContent = W ? W.school + " " + Math.max(ls, rs) + ", " + TEAMS[winKey === lk ? rk : lk].school + " " + Math.min(ls, rs) : (st.sub || "");
+
+    const sig = [lk, rk, ls, rs].join("|");
+    const fresh = F.entered !== sig;
+    [[F.L, lk, lt, rk], [F.R, rk, rt, lk]].forEach(([P, key, t, other]) => {
+      P.t.style.setProperty("--c2", t.c2);
+      if (P.logo.dataset.src !== t.logo) { P.logo.dataset.src = t.logo; P.logo.hidden = false; P.logo.src = t.logo; }
+      const r = st.ranks && st.ranks[key]; P.rank.textContent = r ? "#" + r : "";
+      P.sname.textContent = t.school; P.mascot.textContent = t.mascot;
+      P.rec.textContent = (st.records && st.records[key]) || "";
+      P.t.classList.toggle("win", key === winKey);
+      P.t.classList.toggle("lose", !!winKey && key !== winKey);
+      if (fresh) countUp(P.score, st.score[key], 1800); else if (P.score.dataset.target !== String(st.score[key])) P.score.textContent = String(st.score[key]);
+      const full = st.ht && st.ht.forPeriod === "FINAL" ? st.ht : null;
+      const ld = full && full.leaders && full.leaders[key];
+      const lsig = JSON.stringify(ld || null);
+      if (P.leaders.dataset.sig !== lsig) {
+        P.leaders.dataset.sig = lsig; P.leaders.innerHTML = "";
+        HT_LEAD.forEach(([cat, lab]) => {
+          const x = ld && ld[cat]; if (!x) return;
+          const row = el("div", "ht-ld"); const k = el("div", "k", lab); const box = el("div");
+          box.append(el("div", "n", x.name), el("div", "v", x.line)); row.append(k, box); P.leaders.append(row);
+        });
+      }
+    });
+
+    // line score: every quarter plus OT, then total
+    const ll = st.lines && st.lines[lk], rl = st.lines && st.lines[rk];
+    const linesig = JSON.stringify([ll, rl, lk, ls, rs]);
+    if (F.line.dataset.sig !== linesig) {
+      F.line.dataset.sig = linesig; F.line.innerHTML = "";
+      const n = ll && rl ? Math.max(ll.length, rl.length) : 0;
+      F.line.hidden = !n;
+      if (n) {
+        const hr = el("tr"); hr.append(el("th", "", ""));
+        for (let i = 0; i < n; i++) hr.append(el("th", "", i < 4 ? String(i + 1) : (n > 5 ? i - 3 + "OT" : "OT")));
+        hr.append(el("th", "", "T")); F.line.append(hr);
+        [[lk, ll, ls], [rk, rl, rs]].forEach(([k, arr, tot]) => {
+          const tr = el("tr", k === winKey ? "win" : ""); tr.style.setProperty("--c2", TEAMS[k].c2);
+          tr.append(el("td", "", TEAMS[k].short));
+          for (let i = 0; i < n; i++) tr.append(el("td", "", arr[i] != null ? String(arr[i]) : "–"));
+          tr.append(el("td", "", String(tot))); F.line.append(tr);
+        });
+      }
+    }
+
+    // full-game team stats
+    const full = st.ht && st.ht.forPeriod === "FINAL" ? st.ht : null;
+    const sl = full && full.stats && full.stats[lk], sr = full && full.stats && full.stats[rk];
+    const ssig = JSON.stringify([sl, sr, lk]);
+    const hasStats = !!(sl && sr);
+    F.empty.hidden = hasStats || !F.line.hidden;
+    if (!hasStats && F.line.hidden) {
+      F.empty.innerHTML = ""; F.empty.append(el("b", "", W ? W.school : "What a game"), document.createTextNode(W ? "takes the Showdown" : "All square at the final whistle"));
+    }
+    if (F.stats.dataset.sig !== ssig) {
+      F.stats.dataset.sig = ssig; F.stats.innerHTML = "";
+      if (hasStats) FN_STATS.forEach(([key, lab, lowWins], i) => {
+        if (sl[key] == null || sr[key] == null) return;
+        const a = htNum(key, sl[key]), b = htNum(key, sr[key]);
+        const row = el("div", "ht-row"); row.style.animationDelay = (0.7 + i * 0.12) + "s";
+        const lv = el("div", "lv", String(sl[key]).replace("-", "/")), rv = el("div", "rv", String(sr[key]).replace("-", "/"));
+        if (a !== b) ((lowWins ? a < b : a > b) ? lv : rv).classList.add("win");
+        const mid = el("div", "mid"); const bar = el("div", "bar"); const li = el("i"), ri = el("i");
+        const tot = a + b; const pa = tot > 0 ? a / tot * 100 : 50;
+        li.style.width = "0%"; ri.style.width = "0%";
+        setTimeout(() => { li.style.width = pa + "%"; ri.style.width = (100 - pa) + "%"; }, 900 + i * 120);
+        bar.append(li, ri); mid.append(el("div", "lab", lab), bar);
+        row.append(lv, mid, rv); F.stats.append(row);
+      });
+    }
+
+    // celebration
+    if (!F.fx) F.fx = Celebration(F.cv, F.root);
+    const cols = W ? [getVar(W.c1), getVar(W.c2), "#ffffff", getVar(W.c2)] : [getVar(lt.c2), getVar(rt.c2), "#ffffff"];
+    if (fresh) F.fx.start(cols, winKey === lk ? 1920 * .2 : winKey === rk ? 1920 * .8 : 960);
+    else F.fx.setColors(cols);
+    F.entered = sig;
+  }
+
+  // ?preview=final shows the win screen with sample numbers, for rehearsing the end of the game
+  const PREVIEW_FINAL = /[?&]preview=final\b/.test(location.search);
+  function previewFinal(v) {
+    return Object.assign(v, {
+      period: "FINAL", periodLabel: "", running: false, isLive: false, winScreen: true,
+      score: { uf: 24, fsu: 31 }, records: { uf: "8-4", fsu: "10-2" }, ranks: { fsu: 12 },
+      lines: { uf: [7, 3, 7, 7], fsu: [0, 14, 7, 10] },
+      ht: { forPeriod: "FINAL",
+        stats: {
+          uf: { totalYards: "388", netPassingYards: "251", rushingYards: "137", firstDowns: "21", thirdDownEff: "5-13", turnovers: "2", possessionTime: "28:41" },
+          fsu: { totalYards: "445", netPassingYards: "268", rushingYards: "177", firstDowns: "24", thirdDownEff: "7-12", turnovers: "0", possessionTime: "31:19" } },
+        leaders: {
+          uf: { passingYards: { name: "Sample QB", line: "21/33, 251 YDS, 2 TD, 1 INT" }, rushingYards: { name: "Sample RB", line: "18 CAR, 96 YDS" }, receivingYards: { name: "Sample WR", line: "6 REC, 104 YDS, 1 TD" } },
+          fsu: { passingYards: { name: "Sample QB", line: "19/28, 268 YDS, 3 TD" }, rushingYards: { name: "Sample RB", line: "22 CAR, 121 YDS, 1 TD" }, receivingYards: { name: "Sample WR", line: "7 REC, 118 YDS, 2 TD" } } } }
+    });
+  }
+
   // TV overscan: add ?safe=5 to the display URL to pull the board 5% in from every edge
   const SAFE = (() => { const m = /[?&]safe=(\d{1,2})/.exec(location.search); return m ? Math.min(15, +m[1]) / 100 : 0; })();
   function fitStage(stage, box) {
@@ -833,6 +1127,7 @@ import { firebaseConfig } from "./firebase-config.js";
     $("clockReset").addEventListener("click", () => mutate(s => { s.clockMs = QTR; s.running = false; }));
     $("textApply").addEventListener("click", () => mutate(s => { s.title = $("eventTitle").value.slice(0, 60); s.sub = $("eventSub").value.slice(0, 80); s.banner = $("bannerText").value.slice(0, 120); }));
     $("swapSides").addEventListener("click", () => mutate(s => { const l = s.left; s.left = s.right; s.right = l; }));
+    $("winBtn").addEventListener("click", () => mutate(s => { s.winScreen = !s.winScreen; }));
     $("resetGame").addEventListener("click", () => { $("confirmReset").hidden = false; });
     $("confirmNo").addEventListener("click", () => { $("confirmReset").hidden = true; });
     $("confirmYes").addEventListener("click", () => {
@@ -854,6 +1149,7 @@ import { firebaseConfig } from "./firebase-config.js";
     [...$("possBtns").children].forEach(b => b.classList.toggle("on", b.dataset.k === S.poss));
     [...$("downBtns").children].forEach(b => b.classList.toggle("on", +b.dataset.n === S.down));
     $("flagBtn").classList.toggle("on", S.flag);
+    $("winBtn").classList.toggle("on", S.winScreen); $("winBtn").textContent = "Win screen at Final: " + (S.winScreen ? "On" : "Off");
     syncInput("distance", S.distance); syncInput("ballOn", S.ballOn);
     syncInput("eventTitle", S.title); syncInput("eventSub", S.sub); syncInput("bannerText", S.banner);
     syncInput("gameId", S.gameId); syncInput("gameDate", S.gameDate);
@@ -945,7 +1241,7 @@ import { firebaseConfig } from "./firebase-config.js";
       const r = await fetch(ESPN_SB.replace("/scoreboard", "/summary") + "?event=" + S.gameId + "&_=" + Math.floor(Date.now() / 15000), { cache: "no-store" });
       if (!r.ok) return;
       const j = await r.json();
-      const out = { stats: {}, leaders: {} };
+      const out = { stats: {}, leaders: {}, forPeriod: LIVE ? LIVE.period : "" };
       ((j.boxscore && j.boxscore.teams) || []).forEach(t => {
         const k = keyForEspn(t.team && t.team.id); if (!k) return;
         const m = {}; (t.statistics || []).forEach(x => { m[x.name] = x.displayValue; }); out.stats[k] = m;
@@ -989,6 +1285,8 @@ import { firebaseConfig } from "./firebase-config.js";
       }
       LIVE = next; liveErr = 0; lastFetchOk = Date.now();
       if (next.period === "HALF" && Date.now() - lastSummary > 15000) fetchSummary();
+      // final stats: fetch right away when the game ends (HTDATA still holds halftime numbers), then once a minute
+      if (next.period === "FINAL" && (!HTDATA || HTDATA.forPeriod !== "FINAL" || Date.now() - lastSummary > 60000)) fetchSummary();
       render();
     } catch (e) {
       liveErr++;
@@ -1021,6 +1319,7 @@ import { firebaseConfig } from "./firebase-config.js";
       });
       if (LIVE.sub) v.sub = LIVE.sub;
     }
+    if (PREVIEW_FINAL) previewFinal(v);
     return v;
   }
 
