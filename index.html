@@ -772,7 +772,7 @@ import { firebaseConfig } from "./firebase-config.js";
     clearTimeout(liveTimer);
     if (S.source !== "auto") { liveTimer = setTimeout(pollLive, 5000); return; }
     try {
-      const url = ESPN_SB + "?dates=" + S.gameDate + "&groups=80&limit=300&_=" + Math.floor(Date.now() / 4000);
+      const url = ESPN_SB + "?dates=" + S.gameDate + "&groups=80&limit=300&_=" + Math.floor(Date.now() / 2000);
       const r = await fetch(url, { cache: "no-store" });
       if (!r.ok) throw new Error("HTTP " + r.status);
       const j = await r.json();
@@ -801,7 +801,7 @@ import { firebaseConfig } from "./firebase-config.js";
       liveErr++;
       render();
     }
-    liveTimer = setTimeout(pollLive, liveErr ? Math.min(60000, 5000 * liveErr) : (document.hidden ? 30000 : 4000));
+    liveTimer = setTimeout(pollLive, liveErr ? Math.min(60000, 5000 * liveErr) : (document.hidden ? 30000 : 2000));
   }
 
   function liveNote() {
