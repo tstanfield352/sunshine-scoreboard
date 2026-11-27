@@ -95,6 +95,31 @@ button, input, select { font: inherit; color: inherit; }
   font-size: 120px; font-weight: 900; letter-spacing: .08em; padding: 18px 0; text-transform: uppercase;
   border-top: 8px solid var(--c2); border-bottom: 8px solid var(--c2);
 }
+/* full-screen Gators touchdown takeover */
+.tdx { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 8; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background: radial-gradient(900px 700px at 50% 45%, #1238d6, var(--uf-blue) 60%, #00105a); color: #fff; }
+.tdx[hidden] { display: none !important; }
+.tdx::before { content: ""; position: absolute; inset: -40%; pointer-events: none; opacity: .22;
+  background: repeating-linear-gradient(-35deg, var(--uf-orange) 0 60px, transparent 60px 160px); }
+.tdx > * { position: relative; z-index: 1; }
+.tdx canvas.fx { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 3; pointer-events: none; }
+.tdx-logo { width: 300px; height: 300px; object-fit: contain; filter: drop-shadow(0 18px 40px rgba(0,0,0,.55)); }
+.tdx-title { font-size: 270px; font-weight: 900; line-height: .85; letter-spacing: .04em; text-transform: uppercase;
+  color: #fff; text-shadow: 0 0 80px color-mix(in srgb, var(--uf-orange) 70%, transparent), 10px 10px 0 var(--uf-orange); }
+.tdx-team { font-size: 110px; font-weight: 900; letter-spacing: .3em; padding-left: .3em; color: var(--uf-orange); text-transform: uppercase; line-height: 1; margin-top: 14px; }
+.tdx-score { margin-top: 26px; font: 700 54px var(--text); letter-spacing: .2em; padding: 10px 40px; border-top: 4px solid var(--uf-orange); border-bottom: 4px solid var(--uf-orange); font-variant-numeric: tabular-nums; }
+.tdx.on { animation: tdxIn 6.5s ease-in-out forwards; }
+.tdx.on .tdx-logo { animation: tdxLogo 1s cubic-bezier(.2,1.6,.4,1) both; }
+.tdx.on .tdx-title { animation: tdxSlam .7s cubic-bezier(.2,1.4,.4,1) .25s both, tdxPulse 1.1s ease-in-out 1.2s 4; }
+.tdx.on .tdx-team, .tdx.on .tdx-score { animation: htRise .7s ease-out .6s both; }
+.tdx.on::before { animation: tdxSlide 6.5s linear forwards; }
+@keyframes tdxIn { 0% { opacity: 0; transform: scale(1.08); } 6%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes tdxLogo { 0% { transform: scale(0) rotate(-25deg); } 100% { transform: none; } }
+@keyframes tdxSlam { 0% { transform: scale(2.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes tdxPulse { 50% { transform: scale(1.05); } }
+@keyframes tdxSlide { to { transform: translateX(320px); } }
+@media (prefers-reduced-motion: reduce) { .tdx.on, .tdx.on *, .tdx.on::before { animation-duration: .01s !important; animation-delay: 0s !important; } .tdx.on { animation: none; } }
 .flash.on { animation: flash 3.2s ease-in-out forwards; }
 @keyframes flash { 0% { transform: translateY(-50%) scaleY(0); } 8%, 88% { transform: translateY(-50%) scaleY(1); } 100% { transform: translateY(-50%) scaleY(0); } }
 
@@ -588,7 +613,8 @@ import { firebaseConfig } from "./firebase-config.js";
     stage.append(top, field, rail);
     const HT = buildHalftime(); stage.append(HT.root);
     const FN = buildFinal(); stage.append(FN.root);
-    return { stage, evT, evS, pill, srcNote, wp, wpL, wpR, wpLi, wpRi, fb, ezL, ezR, los, ltg, ball, drive, rz, center, lastPlayShown: "", L, R, period, clock, dd, spot, flag, TL, TR, banner, HT, FN, lastFlashAt: 0, shown: { uf: null, fsu: null } };
+    const TD = buildTD(); stage.append(TD.root);
+    return { stage, evT, evS, pill, srcNote, wp, wpL, wpR, wpLi, wpRi, fb, ezL, ezR, los, ltg, ball, drive, rz, center, lastPlayShown: "", L, R, period, clock, dd, spot, flag, TL, TR, banner, HT, FN, TD, lastFlashAt: 0, shown: { uf: null, fsu: null } };
   }
 
   function paintStage(V, st) {
@@ -629,7 +655,8 @@ import { firebaseConfig } from "./firebase-config.js";
     if (ls && ls.at && ls.at !== V.lastFlashAt && now() - ls.at < 8000 && TEAMS[ls.team]) {
       V.lastFlashAt = ls.at;
       const label = ls.pts >= 6 ? "Touchdown" : { 3: "Field Goal", 2: (ls.kind === "safety" ? "Safety" : "Two-Point"), 1: "Extra Point" }[ls.pts];
-      if (label) {
+      if (label && ls.team === "uf" && ls.pts >= 6) gatorTD(V, st);
+      else if (label) {
         const P = ls.team === lk ? V.L : V.R;
         P.flash.textContent = label + " " + TEAMS[ls.team].mascot;
         P.flash.classList.remove("on"); void P.flash.offsetWidth; P.flash.classList.add("on");
@@ -844,6 +871,29 @@ import { firebaseConfig } from "./firebase-config.js";
   }
 
   // count a score up from 0 when the win screen first appears
+  // ---------- Gators touchdown takeover ----------
+  const TD_MS = 6500;
+  function buildTD() {
+    const root = el("div", "tdx"); root.hidden = true;
+    const logo = el("img", "tdx-logo"); logo.alt = ""; logo.src = TEAMS.uf.logo;
+    logo.addEventListener("error", () => { logo.hidden = true; });
+    const title = el("div", "tdx-title", "Touchdown");
+    const team = el("div", "tdx-team", TEAMS.uf.mascot);
+    const score = el("div", "tdx-score", "");
+    const cv = el("canvas", "fx"); cv.width = 1920; cv.height = 1080;
+    root.append(logo, title, team, score, cv);
+    return { root, score, fx: Celebration(cv, root), timer: 0 };
+  }
+  function gatorTD(V, st) {
+    const X = V.TD;
+    X.score.textContent = "UF " + st.score.uf + "  ·  " + st.score.fsu + " FSU";
+    clearTimeout(X.timer);
+    X.root.hidden = false;
+    X.root.classList.remove("on"); void X.root.offsetWidth; X.root.classList.add("on");
+    X.fx.start(["#fa4616", "#ffffff", "#ff8a3d", "#2f5bff"], 960);
+    X.timer = setTimeout(() => { X.root.hidden = true; X.root.classList.remove("on"); X.fx.stop(); }, TD_MS);
+  }
+
   function countUp(node, to, ms) {
     if (REDUCED || to <= 0) { node.textContent = String(to); return; }
     const t0 = performance.now();
