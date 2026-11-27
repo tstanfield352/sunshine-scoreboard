@@ -56,10 +56,10 @@ button, input, select { font: inherit; color: inherit; }
 }
 
 .topbar { display: flex; align-items: center; justify-content: space-between; padding: 0 72px; border-bottom: 2px solid var(--line); position: relative; z-index: 1; }
-.event { font-size: 54px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
-.event small { display: block; font-size: 24px; font-weight: 600; letter-spacing: .3em; color: var(--ink-dim); margin-top: -4px; }
-.pillwrap { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.srcnote { font: 500 20px var(--text); color: var(--ink-dim); letter-spacing: .04em; min-height: 24px; }
+.event { flex: 1 1 0; min-width: 0; font-size: 54px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+.event small { display: block; font-size: calc(24px * var(--subfit, 1)); font-weight: 600; letter-spacing: .14em; color: var(--ink-dim); margin-top: -4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pillwrap { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.srcnote { font: 500 20px var(--text); color: var(--ink-dim); letter-spacing: .04em; min-height: 24px; white-space: nowrap; }
 .status-pill { font-size: 34px; font-weight: 700; letter-spacing: .12em; padding: 10px 26px; border: 2px solid var(--line); border-radius: 6px; color: var(--ink-dim); text-transform: uppercase; }
 .status-pill.live { color: var(--live); border-color: color-mix(in srgb, var(--live) 50%, transparent); }
 .status-pill.final { color: var(--night); background: var(--ink); border-color: var(--ink); }
@@ -118,11 +118,11 @@ button, input, select { font: inherit; color: inherit; }
 .rz { margin-top: 12px; font-size: 34px; font-weight: 900; letter-spacing: .24em; color: #fff; background: #d62828; padding: 4px 24px; border-radius: 6px; animation: pulse 1s ease-in-out infinite alternate; }
 .rz[hidden] { display: none !important; }
 .center.redzone { box-shadow: inset 0 0 120px rgba(214,40,40,.35); }
-.wp { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.wp { flex: none; margin: 0 28px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .wp[hidden] { display: none !important; }
 .wp .lbl2 { font: 600 20px var(--text); letter-spacing: .24em; color: var(--ink-dim); text-transform: uppercase; }
 .wp .row { display: flex; align-items: center; gap: 14px; font-size: 32px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.wp .bar { width: 380px; height: 14px; border-radius: 7px; overflow: hidden; display: flex; background: var(--line); }
+.wp .bar { width: 280px; height: 14px; border-radius: 7px; overflow: hidden; display: flex; background: var(--line); }
 .wp .bar i { display: block; height: 100%; transition: width .8s ease; }
 .status-pill.live { animation: livepulse 1.6s ease-in-out infinite; }
 @keyframes livepulse { 0%,100% { box-shadow: 0 0 0 0 rgba(61,220,132,0); } 50% { box-shadow: 0 0 0 8px rgba(61,220,132,.18); } }
@@ -513,7 +513,13 @@ import { firebaseConfig } from "./firebase-config.js";
   function paintStage(V, st) {
     const lk = st.left, rk = st.right, lt = TEAMS[lk], rt = TEAMS[rk];
     V.stage.style.setProperty("--L1", getVar(lt.c1)); V.stage.style.setProperty("--R1", getVar(rt.c1));
-    V.evT.textContent = st.title; V.evS.textContent = st.sub;
+    V.evT.textContent = st.title;
+    if (V.evS.textContent !== st.sub || V.evS.dataset.w !== String(V.evS.clientWidth)) {
+      V.evS.textContent = st.sub; V.evS.style.setProperty("--subfit", "1");
+      const room = V.evS.clientWidth, need = V.evS.scrollWidth;   // shrink (down to 75%) before cutting off with "…"
+      if (room > 0 && need > room) V.evS.style.setProperty("--subfit", Math.max(0.75, Math.floor(room / need * 100) / 100).toFixed(2));
+      V.evS.dataset.w = String(V.evS.clientWidth);
+    }
 
     const live = st.running || st.isLive;
     V.pill.textContent = st.period === "FINAL" ? "Final" : st.period === "HALF" ? "Halftime" : live ? "● Live" : (st.period === "PRE" ? "Pregame" : "Clock stopped");
@@ -988,7 +994,7 @@ import { firebaseConfig } from "./firebase-config.js";
       liveErr++;
       render();
     }
-    liveTimer = setTimeout(pollLive, liveErr ? Math.min(60000, 5000 * liveErr) : (document.hidden ? 30000 : 2000));
+    liveTimer = setTimeout(pollLive, liveErr ? Math.min(LIVE && LIVE.period === "HALF" ? 10000 : 60000, 5000 * liveErr) : (document.hidden ? 30000 : 2000));
   }
 
   function liveNote() {
