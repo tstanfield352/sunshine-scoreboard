@@ -36,7 +36,7 @@ button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--fsu-gold); outline-offset: 2px; }
 
 /* ---------- DISPLAY ---------- */
-#display { position: fixed; inset: 0; overflow: hidden; background: var(--night); }
+#display { position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; overflow: hidden; background: var(--night); }
 .stage {
   position: absolute; left: 50%; top: 50%;
   width: 1920px; height: 1080px;
@@ -74,13 +74,13 @@ button, input, select { font: inherit; color: inherit; }
 .team.right .team-head { flex-direction: row-reverse; }
 .logo { width: 180px; height: 180px; object-fit: contain; filter: drop-shadow(0 8px 24px rgba(0,0,0,.45)); flex: none; }
 .logo[hidden] { display: none !important; }
-.names { display: flex; flex-direction: column; }
+.names { display: flex; flex-direction: column; min-width: 0; }
 .team.right .names { align-items: flex-end; }
 .rec { font-size: 34px; font-weight: 600; color: var(--ink-dim); letter-spacing: .12em; margin-top: 8px; min-height: 40px; }
-.school { font-size: 34px; font-weight: 600; letter-spacing: .22em; white-space: nowrap; color: var(--c2); text-transform: uppercase; }
+.school { font-size: calc(34px * var(--fit, 1)); font-weight: 600; letter-spacing: .22em; white-space: nowrap; color: var(--c2); text-transform: uppercase; }
 .rank { font-weight: 900; margin-right: .4em; letter-spacing: .06em; }
 .rank:empty { display: none; }
-.mascot { font-size: 80px; white-space: nowrap; font-weight: 900; line-height: .9; text-transform: uppercase; letter-spacing: .02em; }
+.mascot { font-size: calc(80px * var(--fit, 1)); white-space: nowrap; font-weight: 900; line-height: .9; text-transform: uppercase; letter-spacing: .02em; }
 .score { font-size: 300px; font-weight: 800; line-height: .82; font-variant-numeric: tabular-nums; margin-top: 18px; letter-spacing: -.01em; transition: transform .3s; }
 .score.bump { animation: bump .6s ease-out; }
 @keyframes bump { 0% { transform: scale(1); } 30% { transform: scale(1.12); color: var(--c2); } 100% { transform: scale(1); } }
@@ -463,6 +463,7 @@ import { firebaseConfig } from "./firebase-config.js";
       P.schoolTxt.textContent = t.school; P.mascot.textContent = t.mascot;
       const rk = st.ranks && st.ranks[key];
       P.rank.textContent = rk ? "#" + rk : "";
+      fitNames(P);
       if (P.logo.dataset.src !== t.logo) { P.logo.dataset.src = t.logo; P.logo.hidden = false; P.logo.src = t.logo; }
       P.rec.textContent = (st.records && st.records[key]) || "";
       const val = st.score[key];
@@ -554,15 +555,33 @@ import { firebaseConfig } from "./firebase-config.js";
     return (varCache[v] = getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#333");
   }
 
+  // TV overscan: add ?safe=5 to the display URL to pull the board 5% in from every edge
+  const SAFE = (() => { const m = /[?&]safe=(\d{1,2})/.exec(location.search); return m ? Math.min(15, +m[1]) / 100 : 0; })();
   function fitStage(stage, box) {
-    const w = box.clientWidth, h = box.clientHeight;
-    const s = Math.min(w / 1920, h / 1080);
     if (box === $("display")) {
-      stage.style.transform = "scale(" + s + ") translate(-50%, -50%)";
+      const vv = window.visualViewport;
+      const w = Math.min(box.clientWidth || Infinity, window.innerWidth || Infinity, vv ? vv.width : Infinity);
+      const h = Math.min(box.clientHeight || Infinity, window.innerHeight || Infinity, vv ? vv.height : Infinity);
+      const s = Math.min(w / 1920, h / 1080) * (1 - 2 * SAFE);
+      stage.style.left = Math.round((w - 1920 * s) / 2) + "px";
+      stage.style.top = Math.round((h - 1080 * s) / 2) + "px";
+      stage.style.transform = "scale(" + s + ")";
     } else {
+      const w = box.clientWidth;
       stage.style.transform = "scale(" + (w / 1920) + ")";
     }
   }
+
+  // shrink a team's school/mascot text when it is wider than the room beside the logo
+  function fitNames(P) {
+    const names = P.school.parentNode, head = names.parentNode;
+    names.style.setProperty("--fit", "1");
+    const logoW = P.logo.hidden ? 0 : 180 + 28;
+    const room = P.t.clientWidth - 120 - logoW;
+    const need = Math.max(P.school.scrollWidth, P.mascot.scrollWidth);
+    if (room > 0 && need > room) names.style.setProperty("--fit", (Math.floor(room / need * 100) / 100).toFixed(2));
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { try { render(); } catch (e) {} });
 
   const mainV = buildStage($("stageMain"));
   const prevV = buildStage($("stagePreview"));
