@@ -78,6 +78,8 @@ button, input, select { font: inherit; color: inherit; }
 .team.right .names { align-items: flex-end; }
 .rec { font-size: 34px; font-weight: 600; color: var(--ink-dim); letter-spacing: .12em; margin-top: 8px; min-height: 40px; }
 .school { font-size: 34px; font-weight: 600; letter-spacing: .22em; white-space: nowrap; color: var(--c2); text-transform: uppercase; }
+.rank { font-size: .55em; font-weight: 800; color: var(--c2); margin-right: .25em; vertical-align: .32em; letter-spacing: 0; }
+.rank:empty { display: none; }
 .mascot { font-size: 80px; white-space: nowrap; font-weight: 900; line-height: .9; text-transform: uppercase; letter-spacing: .02em; }
 .score { font-size: 300px; font-weight: 800; line-height: .82; font-variant-numeric: tabular-nums; margin-top: 18px; letter-spacing: -.01em; transition: transform .3s; }
 .score.bump { animation: bump .6s ease-out; }
@@ -412,13 +414,14 @@ import { firebaseConfig } from "./firebase-config.js";
       logo.addEventListener("error", () => { logo.hidden = true; });
       const names = el("div", "names");
       const school = el("div", "school"); const mascot = el("div", "mascot"); const rec = el("div", "rec");
+      const rank = el("span", "rank"); const mascotTxt = el("span", ""); mascot.append(rank, mascotTxt);
       names.append(school, mascot, rec);
       head.append(logo, names);
       const score = el("div", "score", "0");
       const poss = el("div", "poss"); poss.innerHTML = football; poss.append(el("span", "", "Ball"));
       const flash = el("div", "flash");
       t.append(stripe, head, score, poss, flash);
-      return { t, logo, school, mascot, rec, score, flash };
+      return { t, logo, school, mascot, mascotTxt, rank, rec, score, flash };
     };
     const L = mkTeam("left"), R = mkTeam("right");
     const center = el("div", "center");
@@ -457,7 +460,9 @@ import { firebaseConfig } from "./firebase-config.js";
     [[V.L, lk, lt, V.TL], [V.R, rk, rt, V.TR]].forEach(([P, key, t, TO]) => {
       P.t.style.setProperty("--c1", t.c1); P.t.style.setProperty("--c2", t.c2);
       TO.w.style.setProperty("--c2", t.c2);
-      P.school.textContent = t.school; P.mascot.textContent = t.mascot;
+      P.school.textContent = t.school; P.mascotTxt.textContent = t.mascot;
+      const rk = st.ranks && st.ranks[key];
+      P.rank.textContent = rk ? "#" + rk : "";
       if (P.logo.dataset.src !== t.logo) { P.logo.dataset.src = t.logo; P.logo.hidden = false; P.logo.src = t.logo; }
       P.rec.textContent = (st.records && st.records[key]) || "";
       const val = st.score[key];
@@ -692,13 +697,15 @@ import { firebaseConfig } from "./firebase-config.js";
     const c = ev.competitions[0];
     const st = c.status || {}; const type = st.type || {};
     const sit = c.situation || {};
-    const out = { score: { uf: 0, fsu: 0 }, timeouts: { uf: 3, fsu: 3 }, records: {}, at: now() };
+    const out = { score: { uf: 0, fsu: 0 }, timeouts: { uf: 3, fsu: 3 }, records: {}, ranks: {}, at: now() };
     let home = "", away = "";
     c.competitors.forEach(t => {
       const k = keyForEspn(t.team && t.team.id); if (!k) return;
       out.score[k] = Number(t.score) || 0;
       const rec = (t.records || []).find(r => r.type === "total");
       if (rec) out.records[k] = rec.summary;
+      const rank = Number(t.curatedRank && t.curatedRank.current);
+      if (rank >= 1 && rank <= 25) out.ranks[k] = rank; // ESPN uses 99 for unranked
       if (t.homeAway === "home") home = k; else away = k;
     });
     if (home && sit.homeTimeouts != null) out.timeouts[home] = Number(sit.homeTimeouts);
@@ -791,7 +798,7 @@ import { firebaseConfig } from "./firebase-config.js";
     v.srcNote = liveNote();
     if (S.source === "auto" && LIVE) {
       Object.assign(v, {
-        score: LIVE.score, timeouts: LIVE.timeouts, records: LIVE.records,
+        score: LIVE.score, timeouts: LIVE.timeouts, records: LIVE.records, ranks: LIVE.ranks,
         period: LIVE.period, periodLabel: LIVE.periodLabel, clockText: LIVE.clockText,
         running: false, isLive: LIVE.state === "in" && LIVE.period !== "HALF",
         poss: LIVE.poss, ddText: LIVE.ddText, spotText: LIVE.spotText,
