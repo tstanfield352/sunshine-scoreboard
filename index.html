@@ -78,7 +78,7 @@ button, input, select { font: inherit; color: inherit; }
 .team.right .names { align-items: flex-end; }
 .rec { font-size: 34px; font-weight: 600; color: var(--ink-dim); letter-spacing: .12em; margin-top: 8px; min-height: 40px; }
 .school { font-size: 34px; font-weight: 600; letter-spacing: .22em; white-space: nowrap; color: var(--c2); text-transform: uppercase; }
-.rank { font-size: .55em; font-weight: 800; color: var(--c2); margin-right: .25em; vertical-align: .32em; letter-spacing: 0; }
+.rank { font-weight: 900; color: var(--ink); margin-right: .4em; letter-spacing: .06em; }
 .rank:empty { display: none; }
 .mascot { font-size: 80px; white-space: nowrap; font-weight: 900; line-height: .9; text-transform: uppercase; letter-spacing: .02em; }
 .score { font-size: 300px; font-weight: 800; line-height: .82; font-variant-numeric: tabular-nums; margin-top: 18px; letter-spacing: -.01em; transition: transform .3s; }
@@ -414,14 +414,14 @@ import { firebaseConfig } from "./firebase-config.js";
       logo.addEventListener("error", () => { logo.hidden = true; });
       const names = el("div", "names");
       const school = el("div", "school"); const mascot = el("div", "mascot"); const rec = el("div", "rec");
-      const rank = el("span", "rank"); const mascotTxt = el("span", ""); mascot.append(rank, mascotTxt);
+      const rank = el("span", "rank"); const schoolTxt = el("span", ""); school.append(rank, schoolTxt);
       names.append(school, mascot, rec);
       head.append(logo, names);
       const score = el("div", "score", "0");
       const poss = el("div", "poss"); poss.innerHTML = football; poss.append(el("span", "", "Ball"));
       const flash = el("div", "flash");
       t.append(stripe, head, score, poss, flash);
-      return { t, logo, school, mascot, mascotTxt, rank, rec, score, flash };
+      return { t, logo, school, schoolTxt, mascot, rank, rec, score, flash };
     };
     const L = mkTeam("left"), R = mkTeam("right");
     const center = el("div", "center");
@@ -460,7 +460,7 @@ import { firebaseConfig } from "./firebase-config.js";
     [[V.L, lk, lt, V.TL], [V.R, rk, rt, V.TR]].forEach(([P, key, t, TO]) => {
       P.t.style.setProperty("--c1", t.c1); P.t.style.setProperty("--c2", t.c2);
       TO.w.style.setProperty("--c2", t.c2);
-      P.school.textContent = t.school; P.mascotTxt.textContent = t.mascot;
+      P.schoolTxt.textContent = t.school; P.mascot.textContent = t.mascot;
       const rk = st.ranks && st.ranks[key];
       P.rank.textContent = rk ? "#" + rk : "";
       if (P.logo.dataset.src !== t.logo) { P.logo.dataset.src = t.logo; P.logo.hidden = false; P.logo.src = t.logo; }
