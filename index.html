@@ -1005,15 +1005,15 @@ import { firebaseConfig } from "./firebase-config.js";
   function previewFinal(v) {
     return Object.assign(v, {
       period: "FINAL", periodLabel: "", running: false, isLive: false, winScreen: true,
-      score: { uf: 24, fsu: 31 }, records: { uf: "8-4", fsu: "10-2" }, ranks: { fsu: 12 },
-      lines: { uf: [7, 3, 7, 7], fsu: [0, 14, 7, 10] },
+      score: { uf: 31, fsu: 24 }, records: { uf: "9-3", fsu: "9-3" }, ranks: { uf: 14 },
+      lines: { uf: [0, 14, 7, 10], fsu: [7, 3, 7, 7] },
       ht: { forPeriod: "FINAL",
         stats: {
-          uf: { totalYards: "388", netPassingYards: "251", rushingYards: "137", firstDowns: "21", thirdDownEff: "5-13", turnovers: "2", possessionTime: "28:41" },
-          fsu: { totalYards: "445", netPassingYards: "268", rushingYards: "177", firstDowns: "24", thirdDownEff: "7-12", turnovers: "0", possessionTime: "31:19" } },
+          uf: { totalYards: "445", netPassingYards: "268", rushingYards: "177", firstDowns: "24", thirdDownEff: "7-12", turnovers: "0", possessionTime: "31:19" },
+          fsu: { totalYards: "388", netPassingYards: "251", rushingYards: "137", firstDowns: "21", thirdDownEff: "5-13", turnovers: "2", possessionTime: "28:41" } },
         leaders: {
-          uf: { passingYards: { name: "Sample QB", line: "21/33, 251 YDS, 2 TD, 1 INT" }, rushingYards: { name: "Sample RB", line: "18 CAR, 96 YDS" }, receivingYards: { name: "Sample WR", line: "6 REC, 104 YDS, 1 TD" } },
-          fsu: { passingYards: { name: "Sample QB", line: "19/28, 268 YDS, 3 TD" }, rushingYards: { name: "Sample RB", line: "22 CAR, 121 YDS, 1 TD" }, receivingYards: { name: "Sample WR", line: "7 REC, 118 YDS, 2 TD" } } } }
+          uf: { passingYards: { name: "Sample QB", line: "19/28, 268 YDS, 3 TD" }, rushingYards: { name: "Sample RB", line: "22 CAR, 121 YDS, 1 TD" }, receivingYards: { name: "Sample WR", line: "7 REC, 118 YDS, 2 TD" } },
+          fsu: { passingYards: { name: "Sample QB", line: "21/33, 251 YDS, 2 TD, 1 INT" }, rushingYards: { name: "Sample RB", line: "18 CAR, 96 YDS" }, receivingYards: { name: "Sample WR", line: "6 REC, 104 YDS, 1 TD" } } } }
     });
   }
 
