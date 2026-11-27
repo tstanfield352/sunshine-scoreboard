@@ -30,6 +30,7 @@ html, body { height: 100%; margin: 0; }
 [hidden] { display: none !important; }
 body:not(.authed) #control .cp > :not(.cp-head):not(#loginCard) { display: none; }
 body.authed #loginCard { display: none; }
+body.auto-src #teamCards, body.auto-src #manualGame { opacity: .45; }
 body { background: var(--night); color: var(--ink); font-family: var(--text); }
 button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--fsu-gold); outline-offset: 2px; }
@@ -57,19 +58,28 @@ button, input, select { font: inherit; color: inherit; }
 .topbar { display: flex; align-items: center; justify-content: space-between; padding: 0 72px; border-bottom: 2px solid var(--line); position: relative; z-index: 1; }
 .event { font-size: 54px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .event small { display: block; font-size: 24px; font-weight: 600; letter-spacing: .3em; color: var(--ink-dim); margin-top: -4px; }
+.pillwrap { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.srcnote { font: 500 20px var(--text); color: var(--ink-dim); letter-spacing: .04em; min-height: 24px; }
 .status-pill { font-size: 34px; font-weight: 700; letter-spacing: .12em; padding: 10px 26px; border: 2px solid var(--line); border-radius: 6px; color: var(--ink-dim); text-transform: uppercase; }
 .status-pill.live { color: var(--live); border-color: color-mix(in srgb, var(--live) 50%, transparent); }
 .status-pill.final { color: var(--night); background: var(--ink); border-color: var(--ink); }
 
 .field { display: grid; grid-template-columns: 1fr 520px 1fr; position: relative; z-index: 1; }
-.team { position: relative; display: flex; flex-direction: column; justify-content: center; padding: 0 72px; overflow: hidden; }
+.team { position: relative; display: flex; flex-direction: column; justify-content: center; padding: 0 60px; overflow: hidden; }
 .team.left  { align-items: flex-start; }
 .team.right { align-items: flex-end; text-align: right; }
 .team .stripe { position: absolute; top: 56px; bottom: 56px; width: 18px; background: linear-gradient(var(--c1) 0 60%, var(--c2) 60% 100%); }
 .team.left .stripe { left: 0; } .team.right .stripe { right: 0; }
-.school { font-size: 40px; font-weight: 600; letter-spacing: .28em; color: var(--c2); text-transform: uppercase; }
-.mascot { font-size: 96px; font-weight: 900; line-height: .9; text-transform: uppercase; letter-spacing: .02em; }
-.score { font-size: 340px; font-weight: 800; line-height: .82; font-variant-numeric: tabular-nums; margin-top: 18px; letter-spacing: -.01em; transition: transform .3s; }
+.team-head { display: flex; align-items: center; gap: 28px; max-width: 100%; }
+.team.right .team-head { flex-direction: row-reverse; }
+.logo { width: 180px; height: 180px; object-fit: contain; filter: drop-shadow(0 8px 24px rgba(0,0,0,.45)); flex: none; }
+.logo[hidden] { display: none !important; }
+.names { display: flex; flex-direction: column; }
+.team.right .names { align-items: flex-end; }
+.rec { font-size: 34px; font-weight: 600; color: var(--ink-dim); letter-spacing: .12em; margin-top: 8px; min-height: 40px; }
+.school { font-size: 34px; font-weight: 600; letter-spacing: .22em; white-space: nowrap; color: var(--c2); text-transform: uppercase; }
+.mascot { font-size: 80px; white-space: nowrap; font-weight: 900; line-height: .9; text-transform: uppercase; letter-spacing: .02em; }
+.score { font-size: 300px; font-weight: 800; line-height: .82; font-variant-numeric: tabular-nums; margin-top: 18px; letter-spacing: -.01em; transition: transform .3s; }
 .score.bump { animation: bump .6s ease-out; }
 @keyframes bump { 0% { transform: scale(1); } 30% { transform: scale(1.12); color: var(--c2); } 100% { transform: scale(1); } }
 .poss { display: flex; align-items: center; gap: 14px; margin-top: 12px; height: 44px; font-size: 30px; font-weight: 700; letter-spacing: .16em; color: var(--c2); visibility: hidden; text-transform: uppercase; }
@@ -102,6 +112,8 @@ button, input, select { font: inherit; color: inherit; }
 .pips { display: flex; gap: 16px; }
 .pip { width: 110px; height: 22px; border-radius: 4px; background: var(--c2); }
 .pip.used { background: transparent; box-shadow: inset 0 0 0 2px var(--line); }
+.banner.play { font-size: 27px; font-weight: 600; letter-spacing: .03em; text-transform: none; color: var(--ink); line-height: 1.25; }
+.banner.play span { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .banner { display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 30px; font-size: 40px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--fsu-gold); border-left: 2px solid var(--line); border-right: 2px solid var(--line); text-wrap: balance; }
 
 .conn { position: absolute; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); font: 500 12px var(--text); color: var(--ink-dim); opacity: .0; transition: opacity .3s; }
@@ -177,10 +189,35 @@ a { color: var(--fsu-gold); }
 
     <div class="preview" id="previewBox"><div class="stage" id="stagePreview"></div></div>
 
+    <div class="card" id="sourceCard">
+      <h2>Score source</h2>
+      <div class="btns" id="sourceBtns">
+        <button class="b" data-src="auto" type="button">Automatic: live game data</button>
+        <button class="b" data-src="manual" type="button">Manual: I run the controls</button>
+      </div>
+      <p class="note" id="sourceNote" style="margin:0"></p>
+      <div class="field-row">
+        <div><span class="lbl">Bottom banner shows</span>
+          <div class="btns" id="bannerModeBtns" style="margin-top:6px">
+            <button class="b" data-bm="lastplay" type="button">Last play</button>
+            <button class="b" data-bm="text" type="button">My banner text</button>
+          </div>
+        </div>
+      </div>
+      <details>
+        <summary class="note" style="cursor:pointer">Game feed settings (for a future game)</summary>
+        <div class="field-row" style="margin-top:10px">
+          <div><span class="lbl">ESPN game ID</span><input type="text" id="gameId" inputmode="numeric"></div>
+          <div><span class="lbl">Game date (YYYYMMDD)</span><input type="text" id="gameDate" inputmode="numeric"></div>
+          <button class="b" id="feedApply" type="button">Save</button>
+        </div>
+      </details>
+    </div>
+
     <div class="grid2" id="teamCards"></div>
 
     <div class="grid2">
-      <div class="card">
+      <div class="card" id="manualGame">
         <h2>Clock &amp; quarter</h2>
         <div class="row1" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
           <div class="cpclock" id="cpClock">15:00</div>
@@ -256,8 +293,8 @@ import { firebaseConfig } from "./firebase-config.js";
   const now = () => Date.now() + offset;
 
   const TEAMS = {
-    uf:  { school: "Florida", mascot: "Gators", short: "UF", c1: "var(--uf-blue)", c2: "var(--uf-orange)" },
-    fsu: { school: "Florida State", mascot: "Seminoles", short: "FSU", c1: "var(--fsu-garnet)", c2: "var(--fsu-gold)" }
+    uf:  { school: "Florida", mascot: "Gators", short: "UF", espn: "57", logo: "https://a.espncdn.com/i/teamlogos/ncaa/500/57.png", c1: "var(--uf-blue)", c2: "var(--uf-orange)" },
+    fsu: { school: "Florida State", mascot: "Seminoles", short: "FSU", espn: "52", logo: "https://a.espncdn.com/i/teamlogos/ncaa/500/52.png", c1: "var(--fsu-garnet)", c2: "var(--fsu-gold)" }
   };
   const PERIODS = ["PRE", "1", "2", "HALF", "3", "4", "OT", "FINAL"];
   const PERIOD_LABEL = { PRE: "Pregame", "1": "1st Qtr", "2": "2nd Qtr", HALF: "Halftime", "3": "3rd Qtr", "4": "4th Qtr", OT: "Overtime", FINAL: "Final" };
@@ -273,9 +310,13 @@ import { firebaseConfig } from "./firebase-config.js";
       poss: "", down: 1, distance: "10", ballOn: "",
       flag: false,
       title: "Sunshine Showdown",
-      sub: "Florida vs. Florida State",
-      banner: "Rivalry Week · Saturday, Nov 28",
+      sub: "Florida at Florida State",
+      banner: "Rivalry Week · Doak Campbell Stadium",
       lastScore: null,   // {team, pts, at}
+      source: "auto",            // "auto" = live ESPN data, "manual" = control panel
+      bannerMode: "lastplay",    // "lastplay" | "text"
+      gameId: "401856759",
+      gameDate: "20261127",
       rev: 0
     };
   }
@@ -313,6 +354,10 @@ import { firebaseConfig } from "./firebase-config.js";
     o.clockMs = Number(o.clockMs) || 0; o.startedAt = Number(o.startedAt) || 0; o.running = !!o.running;
     o.down = Math.min(4, Math.max(1, Number(o.down) || 1));
     ["distance", "ballOn", "title", "sub", "banner", "poss"].forEach(k => { o[k] = String(o[k] ?? "").slice(0, 120); });
+    if (o.source !== "manual") o.source = "auto";
+    if (o.bannerMode !== "text") o.bannerMode = "lastplay";
+    o.gameId = /^\d{6,12}$/.test(String(o.gameId)) ? String(o.gameId) : d.gameId;
+    o.gameDate = /^\d{8}$/.test(String(o.gameDate)) ? String(o.gameDate) : d.gameDate;
     if (o.poss && !TEAMS[o.poss]) o.poss = "";
     return o;
   }
@@ -326,18 +371,26 @@ import { firebaseConfig } from "./firebase-config.js";
     const ev = el("div", "event"); const evT = el("span", "", ""); const evS = el("small", "", "");
     ev.append(evT, evS);
     const pill = el("div", "status-pill", "");
-    top.append(ev, pill);
+    const srcNote = el("div", "srcnote", "");
+    const pw = el("div", "pillwrap"); pw.append(pill, srcNote);
+    top.append(ev, pw);
 
     const field = el("div", "field");
     const mkTeam = (side) => {
       const t = el("div", "team " + side);
       const stripe = el("div", "stripe");
-      const school = el("div", "school"); const mascot = el("div", "mascot");
+      const head = el("div", "team-head");
+      const logo = el("img", "logo"); logo.alt = ""; logo.decoding = "async";
+      logo.addEventListener("error", () => { logo.hidden = true; });
+      const names = el("div", "names");
+      const school = el("div", "school"); const mascot = el("div", "mascot"); const rec = el("div", "rec");
+      names.append(school, mascot, rec);
+      head.append(logo, names);
       const score = el("div", "score", "0");
       const poss = el("div", "poss"); poss.innerHTML = football; poss.append(el("span", "", "Ball"));
       const flash = el("div", "flash");
-      t.append(stripe, school, mascot, score, poss, flash);
-      return { t, school, mascot, score, flash };
+      t.append(stripe, head, score, poss, flash);
+      return { t, logo, school, mascot, rec, score, flash };
     };
     const L = mkTeam("left"), R = mkTeam("right");
     const center = el("div", "center");
@@ -353,7 +406,7 @@ import { firebaseConfig } from "./firebase-config.js";
     rail.append(TL.w, banner, TR.w);
 
     stage.append(top, field, rail);
-    return { stage, evT, evS, pill, L, R, period, clock, dd, spot, flag, TL, TR, banner, lastFlashAt: 0, shown: { uf: null, fsu: null } };
+    return { stage, evT, evS, pill, srcNote, L, R, period, clock, dd, spot, flag, TL, TR, banner, lastFlashAt: 0, shown: { uf: null, fsu: null } };
   }
 
   function paintStage(V, st) {
@@ -361,14 +414,17 @@ import { firebaseConfig } from "./firebase-config.js";
     V.stage.style.setProperty("--L1", getVar(lt.c1)); V.stage.style.setProperty("--R1", getVar(rt.c1));
     V.evT.textContent = st.title; V.evS.textContent = st.sub;
 
-    const live = st.running;
-    V.pill.textContent = st.period === "FINAL" ? "Final" : live ? "● Live" : (st.period === "PRE" ? "Pregame" : st.period === "HALF" ? "Halftime" : "Clock stopped");
+    const live = st.running || st.isLive;
+    V.pill.textContent = st.period === "FINAL" ? "Final" : st.period === "HALF" ? "Halftime" : live ? "● Live" : (st.period === "PRE" ? "Pregame" : "Clock stopped");
+    V.srcNote.textContent = st.srcNote || "";
     V.pill.className = "status-pill" + (st.period === "FINAL" ? " final" : live ? " live" : "");
 
     [[V.L, lk, lt, V.TL], [V.R, rk, rt, V.TR]].forEach(([P, key, t, TO]) => {
       P.t.style.setProperty("--c1", t.c1); P.t.style.setProperty("--c2", t.c2);
       TO.w.style.setProperty("--c2", t.c2);
       P.school.textContent = t.school; P.mascot.textContent = t.mascot;
+      if (P.logo.dataset.src !== t.logo) { P.logo.dataset.src = t.logo; P.logo.hidden = false; P.logo.src = t.logo; }
+      P.rec.textContent = (st.records && st.records[key]) || "";
       const val = st.score[key];
       if (V.shown[key] !== null && val > V.shown[key]) { P.score.classList.remove("bump"); void P.score.offsetWidth; P.score.classList.add("bump"); }
       V.shown[key] = val;
@@ -381,7 +437,7 @@ import { firebaseConfig } from "./firebase-config.js";
     const ls = st.lastScore;
     if (ls && ls.at && ls.at !== V.lastFlashAt && now() - ls.at < 8000 && TEAMS[ls.team]) {
       V.lastFlashAt = ls.at;
-      const label = { 6: "Touchdown", 3: "Field Goal", 2: (st.lastScore.kind === "safety" ? "Safety" : "Two-Point"), 1: "Extra Point" }[ls.pts];
+      const label = ls.pts >= 6 ? "Touchdown" : { 3: "Field Goal", 2: (ls.kind === "safety" ? "Safety" : "Two-Point"), 1: "Extra Point" }[ls.pts];
       if (label) {
         const P = ls.team === lk ? V.L : V.R;
         P.flash.textContent = label + " " + TEAMS[ls.team].mascot;
@@ -389,19 +445,29 @@ import { firebaseConfig } from "./firebase-config.js";
       }
     } else if (ls && ls.at && V.lastFlashAt === 0) { V.lastFlashAt = ls.at; }
 
-    V.period.textContent = PERIOD_LABEL[st.period];
+    V.period.textContent = st.periodLabel || PERIOD_LABEL[st.period];
     const showDD = st.poss && !["PRE", "HALF", "FINAL"].includes(st.period);
-    V.dd.textContent = showDD ? ord(st.down) + " & " + (st.distance || "10") : "";
-    V.spot.textContent = showDD && st.ballOn ? "Ball on " + st.ballOn : "";
+    if (st.ddText !== undefined) {
+      V.dd.textContent = showDD ? st.ddText : "";
+      V.spot.textContent = showDD && st.spotText ? "Ball on " + st.spotText : "";
+    } else {
+      V.dd.textContent = showDD ? ord(st.down) + " & " + (st.distance || "10") : "";
+      V.spot.textContent = showDD && st.ballOn ? "Ball on " + st.ballOn : "";
+    }
     V.flag.hidden = !st.flag;
-    V.banner.textContent = st.banner;
+    const playText = st.playText || "";
+    const usePlay = st.bannerMode === "lastplay" && playText;
+    V.banner.classList.toggle("play", !!usePlay);
+    V.banner.textContent = "";
+    V.banner.append(el("span", "", usePlay ? playText : st.banner));
     paintClock(V, st);
   }
   function paintClock(V, st) {
     const ms = remaining(st);
     V.clock.textContent = (st.period === "FINAL" || st.period === "HALF" || st.period === "PRE") && !st.running && ms === QTR ? "15:00" : fmt(ms);
     if (st.period === "FINAL") V.clock.textContent = "0:00";
-    V.clock.classList.toggle("stopped", !st.running);
+    if (st.clockText) V.clock.textContent = st.clockText;
+    V.clock.classList.toggle("stopped", !(st.running || st.isLive));
   }
   const varCache = {};
   function getVar(v) {
@@ -451,6 +517,17 @@ import { firebaseConfig } from "./firebase-config.js";
     });
   }
 
+  function buildSourceControls() {
+    [...$("sourceBtns").children].forEach(b => b.addEventListener("click", () => mutate(s => { s.source = b.dataset.src; })));
+    [...$("bannerModeBtns").children].forEach(b => b.addEventListener("click", () => mutate(s => { s.bannerMode = b.dataset.bm; })));
+    $("feedApply").addEventListener("click", () => {
+      const id = $("gameId").value.trim(), dt = $("gameDate").value.trim();
+      if (!/^\d{6,12}$/.test(id) || !/^\d{8}$/.test(dt)) { showErr("Game ID is the number in the ESPN game link; date looks like 20261127."); return; }
+      showErr(""); LIVE = null;
+      mutate(s => { s.gameId = id; s.gameDate = dt; });
+      pollLive();
+    });
+  }
   function buildStaticControls() {
     const pb = $("periodBtns");
     PERIODS.forEach(p => {
@@ -514,12 +591,123 @@ import { firebaseConfig } from "./firebase-config.js";
     $("flagBtn").classList.toggle("on", S.flag);
     syncInput("distance", S.distance); syncInput("ballOn", S.ballOn);
     syncInput("eventTitle", S.title); syncInput("eventSub", S.sub); syncInput("bannerText", S.banner);
+    syncInput("gameId", S.gameId); syncInput("gameDate", S.gameDate);
+    [...$("sourceBtns").children].forEach(b => b.classList.toggle("on", b.dataset.src === S.source));
+    [...$("bannerModeBtns").children].forEach(b => b.classList.toggle("on", b.dataset.bm === S.bannerMode));
+    $("sourceNote").textContent = S.source === "auto"
+      ? "Score, clock, quarter, possession, down and timeouts come from the live game feed (ESPN) every 10 seconds, about 10–30 seconds behind TV. The score buttons below are ignored. Flag, banner and title still work."
+      : "You control everything with the buttons below. Switch back to Automatic any time.";
+    document.body.classList.toggle("auto-src", S.source === "auto");
   }
   function syncInput(id, v) { const i = $(id); if (document.activeElement !== i) i.value = v; }
 
   // ---------- state flow ----------
+  // ---------- live game data (ESPN public scoreboard feed) ----------
+  let LIVE = null, liveErr = 0, liveTimer = null, lastFetchOk = 0;
+  const ESPN_SB = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard";
+  const keyForEspn = (id) => Object.keys(TEAMS).find(k => TEAMS[k].espn === String(id)) || "";
+
+  function cleanPlay(t) {
+    return String(t || "")
+      .replace(/^\(\d{1,2}:\d{2}\)\s*/, "")
+      .replace(/^(No Huddle-)?(Shotgun|Pistol|Under Center)?\s*/i, "")
+      .replace(/\s*\(#?\d*\s*[A-Z]\.[^)]*\)/g, "")
+      .trim();
+  }
+
+  function parseEvent(ev) {
+    const c = ev.competitions[0];
+    const st = c.status || {}; const type = st.type || {};
+    const sit = c.situation || {};
+    const out = { score: { uf: 0, fsu: 0 }, timeouts: { uf: 3, fsu: 3 }, records: {}, at: now() };
+    let home = "", away = "";
+    c.competitors.forEach(t => {
+      const k = keyForEspn(t.team && t.team.id); if (!k) return;
+      out.score[k] = Number(t.score) || 0;
+      const rec = (t.records || []).find(r => r.type === "total");
+      if (rec) out.records[k] = rec.summary;
+      if (t.homeAway === "home") home = k; else away = k;
+    });
+    if (home && sit.homeTimeouts != null) out.timeouts[home] = Number(sit.homeTimeouts);
+    if (away && sit.awayTimeouts != null) out.timeouts[away] = Number(sit.awayTimeouts);
+    out.state = type.state;
+    const p = Number(st.period) || 0;
+    if (type.state === "pre") out.period = "PRE";
+    else if (type.state === "post") out.period = "FINAL";
+    else if (type.name === "STATUS_HALFTIME") out.period = "HALF";
+    else out.period = p > 4 ? "OT" : String(Math.max(1, p));
+    out.periodLabel = type.name === "STATUS_END_PERIOD" ? "End of " + (ord(p) || "OT") : (type.state === "post" && p > 4 ? "Final / OT" : "");
+    out.clockText = type.state === "pre" ? (type.shortDetail || "").replace(/ - .*/, "") : (st.displayClock || "");
+    if (type.state === "pre") {
+      const d = new Date(ev.date);
+      out.clockText = isNaN(d) ? "" : d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    }
+    out.poss = keyForEspn(sit.possession);
+    out.ddText = sit.shortDownDistanceText || "";
+    out.spotText = sit.possessionText || "";
+    const lp = sit.lastPlay;
+    out.playText = lp ? cleanPlay(lp.text) : (type.state === "post" ? "Final" : "");
+    out.playKind = lp && lp.type ? String(lp.type.text || "") : "";
+    const venue = c.venue && c.venue.fullName;
+    const tv = c.broadcast || (c.broadcasts && c.broadcasts[0] && c.broadcasts[0].names && c.broadcasts[0].names[0]) || "";
+    if (home && away) out.sub = TEAMS[away].school + " at " + TEAMS[home].school + (venue ? " · " + venue : "") + (tv ? " · " + tv : "");
+    return out;
+  }
+
+  async function pollLive() {
+    clearTimeout(liveTimer);
+    if (S.source !== "auto") { liveTimer = setTimeout(pollLive, 5000); return; }
+    try {
+      const url = ESPN_SB + "?dates=" + S.gameDate + "&groups=80&limit=300&_=" + Math.floor(Date.now() / 10000);
+      const r = await fetch(url, { cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json();
+      const ev = (j.events || []).find(e => String(e.id) === S.gameId);
+      if (!ev) throw new Error("game not found");
+      const next = parseEvent(ev);
+      if (LIVE) {
+        ["uf", "fsu"].forEach(k => {
+          const d = next.score[k] - LIVE.score[k];
+          if (d > 0) next.lastScore = { team: k, pts: d, kind: /safety/i.test(next.playKind) ? "safety" : "", at: now() };
+        });
+        if (!next.lastScore && LIVE.lastScore) next.lastScore = LIVE.lastScore;
+      }
+      LIVE = next; liveErr = 0; lastFetchOk = Date.now();
+      render();
+    } catch (e) {
+      liveErr++;
+      render();
+    }
+    liveTimer = setTimeout(pollLive, liveErr ? Math.min(60000, 10000 * liveErr) : 10000);
+  }
+
+  function liveNote() {
+    if (S.source !== "auto") return "";
+    if (!LIVE) return liveErr ? "Live data unavailable" : "Loading live data…";
+    const t = new Date(lastFetchOk).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+    return (liveErr ? "Live data delayed · last update " : "Live data · updated ") + t;
+  }
+
+  // what the screen shows: control-panel state, with live game data laid over it in automatic mode
+  function view() {
+    const v = Object.assign({}, S);
+    v.srcNote = liveNote();
+    if (S.source === "auto" && LIVE) {
+      Object.assign(v, {
+        score: LIVE.score, timeouts: LIVE.timeouts, records: LIVE.records,
+        period: LIVE.period, periodLabel: LIVE.periodLabel, clockText: LIVE.clockText,
+        running: false, isLive: LIVE.state === "in" && LIVE.period !== "HALF",
+        poss: LIVE.poss, ddText: LIVE.ddText, spotText: LIVE.spotText,
+        playText: LIVE.playText, lastScore: LIVE.lastScore || null
+      });
+      if (LIVE.sub) v.sub = LIVE.sub;
+    }
+    return v;
+  }
+
   function render() {
-    paintStage(mainV, S); paintStage(prevV, S);
+    const v = view();
+    paintStage(mainV, v); paintStage(prevV, v);
     if (!$("control").hidden) paintControl();
   }
 
@@ -619,17 +807,19 @@ import { firebaseConfig } from "./firebase-config.js";
 
   // tick the clock; the control view auto-stops at 0:00
   setInterval(() => {
-    paintClock(mainV, S); paintClock(prevV, S);
+    if (S.source !== "auto" || !LIVE) { const v = view(); paintClock(mainV, v); paintClock(prevV, v); }
     if (!$("control").hidden) $("cpClock").textContent = fmt(remaining(S));
-    if (S.running && remaining(S) <= 0 && !$("control").hidden && authed) mutate(s => { s.running = false; s.clockMs = 0; });
+    if (S.source === "manual" && S.running && remaining(S) <= 0 && !$("control").hidden && authed) mutate(s => { s.running = false; s.clockMs = 0; });
   }, 100);
 
   // wake lock for TV / signage use
   if (navigator.wakeLock) { navigator.wakeLock.request("screen").catch(() => {}); }
 
   buildStaticControls();
+  buildSourceControls();
   route();
   connect();
+  pollLive();
 })();
 </script>
 </body>
