@@ -209,7 +209,7 @@ button, input, select { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) { .ht, .ht::after, .ht-team, .ht-row, .ht-foot .next i { animation: none; } }
 
 /* ---------- FINAL / WIN TAKEOVER ---------- */
-.fn { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 6; display: grid; grid-template-rows: 210px 1fr 110px; overflow: hidden;
+.fn { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 6; display: grid; grid-template-rows: 210px minmax(0, 1fr) 110px; overflow: hidden;
   background:
     radial-gradient(900px 620px at var(--wx, 50%) 46%, color-mix(in srgb, var(--W1) 60%, transparent), transparent 70%),
     linear-gradient(105deg, color-mix(in srgb, var(--L1) 40%, transparent) 0 14%, transparent 40%),
@@ -232,7 +232,7 @@ button, input, select { font: inherit; color: inherit; }
   animation: fnSlam .9s cubic-bezier(.2,1.4,.4,1) both, fnShine 3.2s linear 1s infinite; }
 @keyframes fnSlam { 0% { opacity: 0; transform: scale(2.4); } 60% { opacity: 1; } 100% { opacity: 1; transform: scale(1); } }
 @keyframes fnShine { from { background-position: 100% 0; } to { background-position: -50% 0; } }
-.fn-body { display: grid; grid-template-columns: 540px 1fr 540px; }
+.fn-body { display: grid; grid-template-columns: 540px 1fr 540px; grid-template-rows: minmax(0, 1fr); min-height: 0; }
 .fn-team { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 40px 28px; animation: htRise .8s ease-out .3s both; transition: opacity .6s, filter .6s; }
 .fn-team.r { animation-delay: .4s; }
 .fn-team.lose { opacity: .55; filter: saturate(.35); }
@@ -1191,6 +1191,22 @@ import { firebaseConfig } from "./firebase-config.js";
   // ---------- live game data (ESPN public scoreboard feed) ----------
   let LIVE = null, liveErr = 0, liveTimer = null, lastFetchOk = 0;
   const ESPN_SB = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard";
+  // The signed-in operator polls ESPN and shares the result at board/espn; other screens just listen.
+  // If that shared feed goes quiet (operator closed or hid the page), screens fall back to polling ESPN themselves.
+  const FEED_STALE = 20000;
+  let sharedAt = 0;
+  const feedFresh = () => sharedAt > 0 && now() - sharedAt < FEED_STALE;
+  function shareFeed() {
+    if (!authed || !fdb || !LIVE) return;
+    dbSet(dbRef(fdb, "board/espn"), JSON.parse(JSON.stringify({ live: LIVE, ht: HTDATA, at: now(), gameId: S.gameId }))).catch(() => {});
+  }
+  function restoreLive(L) {
+    // Firebase drops empty objects, so put back the shapes the painters expect
+    L.score = Object.assign({ uf: 0, fsu: 0 }, L.score);
+    L.timeouts = Object.assign({ uf: 3, fsu: 3 }, L.timeouts);
+    ["records", "ranks", "lines"].forEach(k => { L[k] = L[k] || {}; });
+    return L;
+  }
   const keyForEspn = (id) => Object.keys(TEAMS).find(k => TEAMS[k].espn === String(id)) || "";
 
   function cleanPlay(t) {
@@ -1277,13 +1293,14 @@ import { firebaseConfig } from "./firebase-config.js";
         (L.leaders || []).forEach(c => { const l = c.leaders && c.leaders[0]; if (l && l.athlete) m[c.name] = { name: l.athlete.shortName || l.athlete.displayName, line: l.displayValue || "" }; });
         out.leaders[k] = m;
       });
-      HTDATA = out; render();
+      HTDATA = out; render(); shareFeed();
     } catch (e) {}
   }
 
   async function pollLive() {
     clearTimeout(liveTimer);
     if (S.source !== "auto") { liveTimer = setTimeout(pollLive, 5000); return; }
+    if (!authed && feedFresh()) { liveTimer = setTimeout(pollLive, 5000); return; }
     try {
       const url = ESPN_SB + "?dates=" + S.gameDate + "&groups=80&limit=300&_=" + Math.floor(Date.now() / 2000);
       const r = await fetch(url, { cache: "no-store" });
@@ -1309,6 +1326,7 @@ import { firebaseConfig } from "./firebase-config.js";
         if (!next.lastScore && LIVE.lastScore) next.lastScore = LIVE.lastScore;
       }
       LIVE = next; liveErr = 0; lastFetchOk = Date.now();
+      shareFeed();
       if (next.period === "HALF" && Date.now() - lastSummary > 15000) fetchSummary();
       // final stats: fetch right away when the game ends (HTDATA still holds halftime numbers), then once a minute
       if (next.period === "FINAL" && (!HTDATA || HTDATA.forPeriod !== "FINAL" || Date.now() - lastSummary > 60000)) fetchSummary();
@@ -1418,6 +1436,15 @@ import { firebaseConfig } from "./firebase-config.js";
       setConn("bad", "Can't read the board (" + (err && err.code || "error") + "). Check your database rules.");
     });
 
+    onValue(dbRef(fdb, "board/espn"), (snap) => {
+      const d = snap.val();
+      if (!d || !d.live || authed || String(d.gameId) !== String(S.gameId)) return;
+      sharedAt = Number(d.at) || 0;
+      if (!feedFresh()) return;
+      LIVE = restoreLive(d.live); HTDATA = d.ht || null; liveErr = 0; lastFetchOk = Date.now();
+      render();
+    });
+
     onAuthStateChanged(auth, (u) => {
       authed = !!u;
       document.body.classList.toggle("authed", authed);
@@ -1456,7 +1483,10 @@ import { firebaseConfig } from "./firebase-config.js";
   }, 100);
 
   // wake lock for TV / signage use
-  if (navigator.wakeLock) { navigator.wakeLock.request("screen").catch(() => {}); }
+  // the browser drops the lock whenever the tab is hidden, so ask again each time it comes back
+  function keepAwake() { if (navigator.wakeLock && document.visibilityState === "visible") navigator.wakeLock.request("screen").catch(() => {}); }
+  document.addEventListener("visibilitychange", keepAwake);
+  keepAwake();
 
   buildStaticControls();
   buildSourceControls();
