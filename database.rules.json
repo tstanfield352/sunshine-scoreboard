@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "board": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'QTX84Ae0klQUmoua5MaD3plsPDx1'"
+    }
+  }
+}

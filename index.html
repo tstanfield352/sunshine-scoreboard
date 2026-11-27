@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sunshine Showdown Scoreboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: fixed 1920x1080 broadcast stage scaled to fit; two team slabs flank a center game-state column, info rail below. #control = operator panel. */
+:root {
+  color-scheme: dark;
+  --night: #07090f;
+  --stage: #0d111b;
+  --rail: #151b29;
+  --line: #262f44;
+  --ink: #f3f5fa;
+  --ink-dim: #8d97ad;
+  --uf-orange: #fa4616;
+  --uf-blue: #0021a5;
+  --fsu-garnet: #782f40;
+  --fsu-gold: #ceb888;
+  --flag: #ffd400;
+  --live: #3ddc84;
+  --stop: #ff5a5f;
+  --display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+html, body { height: 100%; margin: 0; }
+[hidden] { display: none !important; }
+body:not(.authed) #control .cp > :not(.cp-head):not(#loginCard) { display: none; }
+body.authed #loginCard { display: none; }
+body { background: var(--night); color: var(--ink); font-family: var(--text); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--fsu-gold); outline-offset: 2px; }
+
+/* ---------- DISPLAY ---------- */
+#display { position: fixed; inset: 0; overflow: hidden; background: var(--night); }
+.stage {
+  position: absolute; left: 50%; top: 50%;
+  width: 1920px; height: 1080px;
+  transform-origin: 0 0;
+  background:
+    radial-gradient(1200px 700px at 0% 40%, color-mix(in srgb, var(--L1) 22%, transparent), transparent 70%),
+    radial-gradient(1200px 700px at 100% 40%, color-mix(in srgb, var(--R1) 22%, transparent), transparent 70%),
+    var(--stage);
+  display: grid;
+  grid-template-rows: 130px 1fr 210px;
+  font-family: var(--display);
+  overflow: hidden;
+}
+.stage::after { /* subtle yard-line texture */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 191px, rgba(255,255,255,.025) 191px 192px);
+}
+
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 0 72px; border-bottom: 2px solid var(--line); position: relative; z-index: 1; }
+.event { font-size: 54px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.event small { display: block; font-size: 24px; font-weight: 600; letter-spacing: .3em; color: var(--ink-dim); margin-top: -4px; }
+.status-pill { font-size: 34px; font-weight: 700; letter-spacing: .12em; padding: 10px 26px; border: 2px solid var(--line); border-radius: 6px; color: var(--ink-dim); text-transform: uppercase; }
+.status-pill.live { color: var(--live); border-color: color-mix(in srgb, var(--live) 50%, transparent); }
+.status-pill.final { color: var(--night); background: var(--ink); border-color: var(--ink); }
+
+.field { display: grid; grid-template-columns: 1fr 520px 1fr; position: relative; z-index: 1; }
+.team { position: relative; display: flex; flex-direction: column; justify-content: center; padding: 0 72px; overflow: hidden; }
+.team.left  { align-items: flex-start; }
+.team.right { align-items: flex-end; text-align: right; }
+.team .stripe { position: absolute; top: 56px; bottom: 56px; width: 18px; background: linear-gradient(var(--c1) 0 60%, var(--c2) 60% 100%); }
+.team.left .stripe { left: 0; } .team.right .stripe { right: 0; }
+.school { font-size: 40px; font-weight: 600; letter-spacing: .28em; color: var(--c2); text-transform: uppercase; }
+.mascot { font-size: 96px; font-weight: 900; line-height: .9; text-transform: uppercase; letter-spacing: .02em; }
+.score { font-size: 340px; font-weight: 800; line-height: .82; font-variant-numeric: tabular-nums; margin-top: 18px; letter-spacing: -.01em; transition: transform .3s; }
+.score.bump { animation: bump .6s ease-out; }
+@keyframes bump { 0% { transform: scale(1); } 30% { transform: scale(1.12); color: var(--c2); } 100% { transform: scale(1); } }
+.poss { display: flex; align-items: center; gap: 14px; margin-top: 12px; height: 44px; font-size: 30px; font-weight: 700; letter-spacing: .16em; color: var(--c2); visibility: hidden; text-transform: uppercase; }
+.team.has-ball .poss { visibility: visible; }
+.team.right .poss { flex-direction: row-reverse; }
+.poss svg { width: 52px; height: 32px; }
+
+.flash {
+  position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%) scaleY(0);
+  background: var(--c1); color: #fff; text-align: center;
+  font-size: 120px; font-weight: 900; letter-spacing: .08em; padding: 18px 0; text-transform: uppercase;
+  border-top: 8px solid var(--c2); border-bottom: 8px solid var(--c2);
+}
+.flash.on { animation: flash 3.2s ease-in-out forwards; }
+@keyframes flash { 0% { transform: translateY(-50%) scaleY(0); } 8%, 88% { transform: translateY(-50%) scaleY(1); } 100% { transform: translateY(-50%) scaleY(0); } }
+
+.center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border-left: 2px solid var(--line); border-right: 2px solid var(--line); background: rgba(0,0,0,.25); }
+.period { font-size: 64px; font-weight: 700; letter-spacing: .2em; color: var(--ink-dim); text-transform: uppercase; }
+.clock { font-size: 200px; font-weight: 700; line-height: .9; font-variant-numeric: tabular-nums; }
+.clock.stopped { color: var(--ink-dim); }
+.dd { font-size: 64px; font-weight: 800; letter-spacing: .04em; margin-top: 14px; min-height: 70px; }
+.spot { font-size: 34px; font-weight: 600; color: var(--ink-dim); letter-spacing: .12em; text-transform: uppercase; min-height: 40px; }
+.flagchip { margin-top: 18px; background: var(--flag); color: #111; font-size: 52px; font-weight: 900; letter-spacing: .2em; padding: 6px 34px; border-radius: 6px; animation: pulse 1s ease-in-out infinite alternate; }
+@keyframes pulse { from { opacity: 1; } to { opacity: .65; } }
+
+.rail { display: grid; grid-template-columns: 1fr 520px 1fr; border-top: 2px solid var(--line); background: var(--rail); position: relative; z-index: 1; }
+.to { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 0 72px; }
+.to.right { align-items: flex-end; }
+.to label { font-size: 26px; font-weight: 600; letter-spacing: .3em; color: var(--ink-dim); }
+.pips { display: flex; gap: 16px; }
+.pip { width: 110px; height: 22px; border-radius: 4px; background: var(--c2); }
+.pip.used { background: transparent; box-shadow: inset 0 0 0 2px var(--line); }
+.banner { display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 30px; font-size: 40px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--fsu-gold); border-left: 2px solid var(--line); border-right: 2px solid var(--line); text-wrap: balance; }
+
+.conn { position: absolute; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); font: 500 12px var(--text); color: var(--ink-dim); opacity: .0; transition: opacity .3s; }
+#display:hover .conn { opacity: .8; }
+
+@media (prefers-reduced-motion: reduce) { .score.bump, .flagchip { animation: none; } .flash.on { animation-duration: .01s; animation-delay: 0s; } }
+
+/* ---------- CONTROL PANEL ---------- */
+#control { min-height: 100%; background: var(--night); padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.cp { max-width: 1100px; margin: 0 auto; display: grid; gap: 16px; }
+.cp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.cp-head h1 { font: 800 32px var(--display); letter-spacing: .08em; text-transform: uppercase; margin: 0; }
+.cp-head .meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--ink-dim); }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink-dim); display: inline-block; margin-right: 6px; }
+.dot.ok { background: var(--live); } .dot.bad { background: var(--stop); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.card { background: var(--stage); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.card h2 { margin: 0; font: 700 14px var(--text); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-dim); }
+.teamcard { border-top: 5px solid var(--c1); }
+.teamcard .row1 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.teamcard .nm { font: 800 28px var(--display); text-transform: uppercase; letter-spacing: .04em; }
+.teamcard .sc { font: 800 64px var(--display); font-variant-numeric: tabular-nums; line-height: 1; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.b { background: var(--rail); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-weight: 600; cursor: pointer; min-height: 44px; }
+.b:hover { border-color: var(--ink-dim); }
+.b:active { transform: translateY(1px); }
+.b.big { flex: 1 1 80px; font-size: 16px; }
+.b.pri { background: var(--c1, var(--uf-blue)); border-color: transparent; color: #fff; }
+.b.on { background: var(--ink); color: var(--night); border-color: var(--ink); }
+.b.go { background: var(--live); color: #062; border-color: transparent; }
+.b.halt { background: var(--stop); color: #fff; border-color: transparent; }
+.b.flagb.on { background: var(--flag); color: #111; border-color: var(--flag); }
+.lbl { font-size: 12px; color: var(--ink-dim); letter-spacing: .08em; text-transform: uppercase; }
+.field-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.field-row > div { display: grid; gap: 4px; flex: 1 1 120px; min-width: 0; }
+input[type=text], select { background: var(--rail); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-height: 44px; width: 100%; box-sizing: border-box; }
+.cpclock { font: 700 56px var(--display); font-variant-numeric: tabular-nums; line-height: 1; }
+.preview { width: 100%; aspect-ratio: 16 / 9; max-width: 100%; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); position: relative; background: var(--night); }
+.preview .stage { position: absolute; left: 0; top: 0; }
+.note { font-size: 13px; color: var(--ink-dim); line-height: 1.5; }
+.note code { background: var(--rail); padding: 1px 6px; border-radius: 4px; }
+.err { color: var(--stop); font-size: 13px; min-height: 1em; }
+a { color: var(--fsu-gold); }
+</style>
+</head>
+<body>
+
+<div id="display">
+  <div class="stage" id="stageMain"></div>
+  <div class="conn" id="connLabel">Connecting…</div>
+</div>
+
+<div id="control" hidden>
+  <div class="cp">
+    <div class="cp-head">
+      <h1>Scoreboard Control</h1>
+      <div class="meta">
+        <span id="cpConn"><span class="dot"></span>Connecting…</span>
+        <a href="#" id="openDisplay">Open display view</a>
+        <button class="b" id="signOutBtn" type="button" style="min-height:32px;padding:4px 10px">Sign out</button>
+      </div>
+    </div>
+
+    <div class="card" id="loginCard" style="max-width:420px">
+      <h2>Operator sign-in</h2>
+      <form id="loginForm" style="display:grid;gap:10px">
+        <div style="display:grid;gap:4px"><label class="lbl" for="loginEmail">Email</label><input type="text" id="loginEmail" autocomplete="username" inputmode="email"></div>
+        <div style="display:grid;gap:4px"><label class="lbl" for="loginPass">Password</label><input type="password" id="loginPass" autocomplete="current-password" style="background:var(--rail);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px"></div>
+        <button class="b go" type="submit">Sign in</button>
+        <div class="err" id="loginErr"></div>
+      </form>
+    </div>
+
+    <div class="preview" id="previewBox"><div class="stage" id="stagePreview"></div></div>
+
+    <div class="grid2" id="teamCards"></div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Clock &amp; quarter</h2>
+        <div class="row1" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div class="cpclock" id="cpClock">15:00</div>
+          <button class="b go" id="clockBtn" style="min-width:120px">Start clock</button>
+        </div>
+        <div class="field-row">
+          <div><span class="lbl">Set clock (m:ss)</span><input type="text" id="clockSet" inputmode="numeric" placeholder="15:00"></div>
+          <button class="b" id="clockSetBtn">Set</button>
+          <button class="b" id="clockReset">Reset 15:00</button>
+        </div>
+        <div><span class="lbl">Period</span>
+          <div class="btns" id="periodBtns" style="margin-top:6px"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Down &amp; distance</h2>
+        <div><span class="lbl">Possession</span><div class="btns" id="possBtns" style="margin-top:6px"></div></div>
+        <div><span class="lbl">Down</span><div class="btns" id="downBtns" style="margin-top:6px"></div></div>
+        <div class="field-row">
+          <div><span class="lbl">To go</span><input type="text" id="distance" placeholder="10 or Goal"></div>
+          <div><span class="lbl">Ball on</span><input type="text" id="ballOn" placeholder="FSU 34"></div>
+          <button class="b" id="ddApply">Update</button>
+        </div>
+        <div class="btns">
+          <button class="b" id="firstDown">1st &amp; 10</button>
+          <button class="b flagb" id="flagBtn">Flag on the play</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Display text</h2>
+        <div class="field-row">
+          <div><span class="lbl">Event title</span><input type="text" id="eventTitle"></div>
+        </div>
+        <div class="field-row">
+          <div><span class="lbl">Subtitle</span><input type="text" id="eventSub"></div>
+        </div>
+        <div class="field-row">
+          <div><span class="lbl">Bottom banner</span><input type="text" id="bannerText"></div>
+        </div>
+        <div class="btns">
+          <button class="b" id="textApply">Update text</button>
+          <button class="b" id="swapSides">Swap home / away sides</button>
+        </div>
+        <div class="err" id="cpErr"></div>
+      </div>
+
+      <div class="card">
+        <h2>Embedding</h2>
+        <p class="note" style="margin:0">The display view is a 16:9 stage (1920×1080) that scales to any screen and letterboxes in black. Set your OBS browser source or screen to 1920×1080.</p>
+        <p class="note" style="margin:0">Changes here reach every screen and website embed showing this board within about a second. Viewers never need to sign in.</p>
+        <div class="btns"><button class="b" id="resetGame">Reset game to 0–0</button></div>
+        <div id="confirmReset" hidden class="btns">
+          <span class="note">Clear scores, timeouts and clock?</span>
+          <button class="b halt" id="confirmYes">Yes, reset</button>
+          <button class="b" id="confirmNo">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref as dbRef, onValue, set as dbSet } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { firebaseConfig } from "./firebase-config.js";
+
+(function () {
+  "use strict";
+  let offset = 0;                       // server clock offset, keeps every screen's game clock in step
+  const now = () => Date.now() + offset;
+
+  const TEAMS = {
+    uf:  { school: "Florida", mascot: "Gators", short: "UF", c1: "var(--uf-blue)", c2: "var(--uf-orange)" },
+    fsu: { school: "Florida State", mascot: "Seminoles", short: "FSU", c1: "var(--fsu-garnet)", c2: "var(--fsu-gold)" }
+  };
+  const PERIODS = ["PRE", "1", "2", "HALF", "3", "4", "OT", "FINAL"];
+  const PERIOD_LABEL = { PRE: "Pregame", "1": "1st Qtr", "2": "2nd Qtr", HALF: "Halftime", "3": "3rd Qtr", "4": "4th Qtr", OT: "Overtime", FINAL: "Final" };
+  const QTR = 15 * 60 * 1000;
+
+  function defaults() {
+    return {
+      left: "uf", right: "fsu",
+      score: { uf: 0, fsu: 0 },
+      timeouts: { uf: 3, fsu: 3 },
+      period: "PRE",
+      clockMs: QTR, running: false, startedAt: 0,
+      poss: "", down: 1, distance: "10", ballOn: "",
+      flag: false,
+      title: "Sunshine Showdown",
+      sub: "Florida vs. Florida State",
+      banner: "Rivalry Week · Saturday, Nov 28",
+      lastScore: null,   // {team, pts, at}
+      rev: 0
+    };
+  }
+
+  let S = defaults();
+  let ref = null, dbLive = false, authed = false, fdb = null, auth = null;
+  const bc = ("BroadcastChannel" in window) ? new BroadcastChannel("sunshine-showdown") : null;
+
+  // ---------- helpers ----------
+  const $ = (id) => document.getElementById(id);
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function remaining(st) {
+    if (!st.running) return Math.max(0, st.clockMs);
+    return Math.max(0, st.clockMs - (now() - st.startedAt));
+  }
+  function fmt(ms) {
+    const total = Math.ceil(ms / 1000);
+    if (ms < 60000 && ms > 0) { // under a minute: show tenths
+      const t = Math.floor(ms / 100) / 10;
+      return t.toFixed(1);
+    }
+    const m = Math.floor(total / 60), s = total % 60;
+    return m + ":" + String(s).padStart(2, "0");
+  }
+  function ord(n) { return ["", "1st", "2nd", "3rd", "4th"][n] || ""; }
+  function sanitize(raw) {
+    const d = defaults();
+    if (!raw || typeof raw !== "object") return d;
+    const o = Object.assign(d, raw);
+    o.score = Object.assign({ uf: 0, fsu: 0 }, raw.score || {});
+    o.timeouts = Object.assign({ uf: 3, fsu: 3 }, raw.timeouts || {});
+    ["uf", "fsu"].forEach(k => { o.score[k] = Math.max(0, Number(o.score[k]) || 0); o.timeouts[k] = Math.min(3, Math.max(0, Number(o.timeouts[k]) || 0)); });
+    if (!TEAMS[o.left] || !TEAMS[o.right] || o.left === o.right) { o.left = "uf"; o.right = "fsu"; }
+    if (!PERIODS.includes(o.period)) o.period = "PRE";
+    o.clockMs = Number(o.clockMs) || 0; o.startedAt = Number(o.startedAt) || 0; o.running = !!o.running;
+    o.down = Math.min(4, Math.max(1, Number(o.down) || 1));
+    ["distance", "ballOn", "title", "sub", "banner", "poss"].forEach(k => { o[k] = String(o[k] ?? "").slice(0, 120); });
+    if (o.poss && !TEAMS[o.poss]) o.poss = "";
+    return o;
+  }
+
+  // ---------- display build ----------
+  const football = '<svg viewBox="0 0 52 32" aria-hidden="true"><ellipse cx="26" cy="16" rx="24" ry="14" fill="currentColor"/><path d="M16 16h20M20 12v8M24 12v8M28 12v8M32 12v8" stroke="#111" stroke-width="2.2" stroke-linecap="round"/></svg>';
+
+  function buildStage(stage) {
+    stage.innerHTML = "";
+    const top = el("div", "topbar");
+    const ev = el("div", "event"); const evT = el("span", "", ""); const evS = el("small", "", "");
+    ev.append(evT, evS);
+    const pill = el("div", "status-pill", "");
+    top.append(ev, pill);
+
+    const field = el("div", "field");
+    const mkTeam = (side) => {
+      const t = el("div", "team " + side);
+      const stripe = el("div", "stripe");
+      const school = el("div", "school"); const mascot = el("div", "mascot");
+      const score = el("div", "score", "0");
+      const poss = el("div", "poss"); poss.innerHTML = football; poss.append(el("span", "", "Ball"));
+      const flash = el("div", "flash");
+      t.append(stripe, school, mascot, score, poss, flash);
+      return { t, school, mascot, score, flash };
+    };
+    const L = mkTeam("left"), R = mkTeam("right");
+    const center = el("div", "center");
+    const period = el("div", "period"); const clock = el("div", "clock"); const dd = el("div", "dd"); const spot = el("div", "spot");
+    const flag = el("div", "flagchip", "FLAG"); flag.hidden = true;
+    center.append(period, clock, dd, spot, flag);
+    field.append(L.t, center, R.t);
+
+    const rail = el("div", "rail");
+    const mkTO = (side) => { const w = el("div", "to " + side); const lab = el("label", "", "TIMEOUTS"); const p = el("div", "pips"); for (let i = 0; i < 3; i++) p.append(el("div", "pip")); w.append(lab, p); return { w, p }; };
+    const TL = mkTO("left"), TR = mkTO("right");
+    const banner = el("div", "banner");
+    rail.append(TL.w, banner, TR.w);
+
+    stage.append(top, field, rail);
+    return { stage, evT, evS, pill, L, R, period, clock, dd, spot, flag, TL, TR, banner, lastFlashAt: 0, shown: { uf: null, fsu: null } };
+  }
+
+  function paintStage(V, st) {
+    const lk = st.left, rk = st.right, lt = TEAMS[lk], rt = TEAMS[rk];
+    V.stage.style.setProperty("--L1", getVar(lt.c1)); V.stage.style.setProperty("--R1", getVar(rt.c1));
+    V.evT.textContent = st.title; V.evS.textContent = st.sub;
+
+    const live = st.running;
+    V.pill.textContent = st.period === "FINAL" ? "Final" : live ? "● Live" : (st.period === "PRE" ? "Pregame" : st.period === "HALF" ? "Halftime" : "Clock stopped");
+    V.pill.className = "status-pill" + (st.period === "FINAL" ? " final" : live ? " live" : "");
+
+    [[V.L, lk, lt, V.TL], [V.R, rk, rt, V.TR]].forEach(([P, key, t, TO]) => {
+      P.t.style.setProperty("--c1", t.c1); P.t.style.setProperty("--c2", t.c2);
+      TO.w.style.setProperty("--c2", t.c2);
+      P.school.textContent = t.school; P.mascot.textContent = t.mascot;
+      const val = st.score[key];
+      if (V.shown[key] !== null && val > V.shown[key]) { P.score.classList.remove("bump"); void P.score.offsetWidth; P.score.classList.add("bump"); }
+      V.shown[key] = val;
+      P.score.textContent = String(val);
+      P.t.classList.toggle("has-ball", st.poss === key && !["PRE", "HALF", "FINAL"].includes(st.period));
+      [...TO.p.children].forEach((pip, i) => pip.classList.toggle("used", i >= st.timeouts[key]));
+    });
+
+    // score flash
+    const ls = st.lastScore;
+    if (ls && ls.at && ls.at !== V.lastFlashAt && now() - ls.at < 8000 && TEAMS[ls.team]) {
+      V.lastFlashAt = ls.at;
+      const label = { 6: "Touchdown", 3: "Field Goal", 2: (st.lastScore.kind === "safety" ? "Safety" : "Two-Point"), 1: "Extra Point" }[ls.pts];
+      if (label) {
+        const P = ls.team === lk ? V.L : V.R;
+        P.flash.textContent = label + " " + TEAMS[ls.team].mascot;
+        P.flash.classList.remove("on"); void P.flash.offsetWidth; P.flash.classList.add("on");
+      }
+    } else if (ls && ls.at && V.lastFlashAt === 0) { V.lastFlashAt = ls.at; }
+
+    V.period.textContent = PERIOD_LABEL[st.period];
+    const showDD = st.poss && !["PRE", "HALF", "FINAL"].includes(st.period);
+    V.dd.textContent = showDD ? ord(st.down) + " & " + (st.distance || "10") : "";
+    V.spot.textContent = showDD && st.ballOn ? "Ball on " + st.ballOn : "";
+    V.flag.hidden = !st.flag;
+    V.banner.textContent = st.banner;
+    paintClock(V, st);
+  }
+  function paintClock(V, st) {
+    const ms = remaining(st);
+    V.clock.textContent = (st.period === "FINAL" || st.period === "HALF" || st.period === "PRE") && !st.running && ms === QTR ? "15:00" : fmt(ms);
+    if (st.period === "FINAL") V.clock.textContent = "0:00";
+    V.clock.classList.toggle("stopped", !st.running);
+  }
+  const varCache = {};
+  function getVar(v) {
+    if (varCache[v]) return varCache[v];
+    const name = v.slice(4, -1);
+    return (varCache[v] = getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#333");
+  }
+
+  function fitStage(stage, box) {
+    const w = box.clientWidth, h = box.clientHeight;
+    const s = Math.min(w / 1920, h / 1080);
+    if (box === $("display")) {
+      stage.style.transform = "scale(" + s + ") translate(-50%, -50%)";
+    } else {
+      stage.style.transform = "scale(" + (w / 1920) + ")";
+    }
+  }
+
+  const mainV = buildStage($("stageMain"));
+  const prevV = buildStage($("stagePreview"));
+
+  // ---------- control build ----------
+  const cards = {};
+  function buildTeamCards() {
+    const host = $("teamCards"); host.innerHTML = "";
+    [S.left, S.right].forEach((key) => {
+      const t = TEAMS[key];
+      const c = el("div", "card teamcard"); c.style.setProperty("--c1", t.c1);
+      const r1 = el("div", "row1"); const nm = el("div", "nm", t.school + " " + t.mascot); const sc = el("div", "sc", "0");
+      r1.append(nm, sc);
+      const b1 = el("div", "btns");
+      [["Touchdown +6", 6], ["Field goal +3", 3], ["PAT +1", 1], ["2-pt +2", 2], ["Safety +2", 2, "safety"]].forEach(([lab, pts, kind]) => {
+        const b = el("button", "b big pri", lab); b.style.setProperty("--c1", t.c1);
+        b.addEventListener("click", () => mutate(s => { s.score[key] += pts; s.lastScore = { team: key, pts, kind: kind || "", at: now() }; }));
+        b1.append(b);
+      });
+      const b2 = el("div", "btns");
+      const minus = el("button", "b", "−1 point"); minus.addEventListener("click", () => mutate(s => { s.score[key] = Math.max(0, s.score[key] - 1); }));
+      const plus = el("button", "b", "+1 point"); plus.addEventListener("click", () => mutate(s => { s.score[key] += 1; }));
+      const toUse = el("button", "b", "Use timeout"); toUse.addEventListener("click", () => mutate(s => { s.timeouts[key] = Math.max(0, s.timeouts[key] - 1); if (s.running) stopClock(s); }));
+      const toAdd = el("button", "b", "Restore timeout"); toAdd.addEventListener("click", () => mutate(s => { s.timeouts[key] = Math.min(3, s.timeouts[key] + 1); }));
+      const toLbl = el("span", "note", "");
+      b2.append(minus, plus, toUse, toAdd, toLbl);
+      c.append(r1, b1, b2);
+      host.append(c);
+      cards[key] = { sc, toLbl };
+    });
+  }
+
+  function buildStaticControls() {
+    const pb = $("periodBtns");
+    PERIODS.forEach(p => {
+      const b = el("button", "b", PERIOD_LABEL[p]); b.dataset.p = p;
+      b.addEventListener("click", () => mutate(s => {
+        const changed = s.period !== p;
+        s.period = p;
+        if (changed && ["1", "2", "3", "4", "OT"].includes(p)) { s.running = false; s.clockMs = p === "OT" ? 0 : QTR; }
+        if (p === "HALF" || p === "FINAL") { stopClock(s); s.flag = false; }
+        if (p === "3") { s.timeouts = { uf: 3, fsu: 3 }; }
+      }));
+      pb.append(b);
+    });
+    const ps = $("possBtns");
+    [["uf", "Florida"], ["fsu", "Florida State"], ["", "None"]].forEach(([k, lab]) => {
+      const b = el("button", "b", lab); b.dataset.k = k;
+      b.addEventListener("click", () => mutate(s => { s.poss = k; }));
+      ps.append(b);
+    });
+    const ds = $("downBtns");
+    [1, 2, 3, 4].forEach(n => {
+      const b = el("button", "b", ord(n)); b.dataset.n = n;
+      b.addEventListener("click", () => mutate(s => { s.down = n; }));
+      ds.append(b);
+    });
+    $("ddApply").addEventListener("click", () => mutate(s => { s.distance = $("distance").value.trim().slice(0, 12); s.ballOn = $("ballOn").value.trim().slice(0, 24); }));
+    $("firstDown").addEventListener("click", () => mutate(s => { s.down = 1; s.distance = "10"; }));
+    $("flagBtn").addEventListener("click", () => mutate(s => { s.flag = !s.flag; }));
+    $("clockBtn").addEventListener("click", () => mutate(s => { if (s.running) stopClock(s); else if (remaining(s) > 0) { s.running = true; s.startedAt = now(); } }));
+    $("clockSetBtn").addEventListener("click", () => {
+      const m = /^(\d{1,2})(?::(\d{1,2}))?$/.exec($("clockSet").value.trim());
+      if (!m) { showErr("Enter the clock as minutes:seconds, like 7:42."); return; }
+      const ms = ((+m[1]) * 60 + (+(m[2] || 0))) * 1000;
+      if (ms > QTR) { showErr("A quarter is at most 15:00."); return; }
+      showErr("");
+      mutate(s => { s.clockMs = ms; s.running = false; });
+    });
+    $("clockReset").addEventListener("click", () => mutate(s => { s.clockMs = QTR; s.running = false; }));
+    $("textApply").addEventListener("click", () => mutate(s => { s.title = $("eventTitle").value.slice(0, 60); s.sub = $("eventSub").value.slice(0, 80); s.banner = $("bannerText").value.slice(0, 120); }));
+    $("swapSides").addEventListener("click", () => mutate(s => { const l = s.left; s.left = s.right; s.right = l; }));
+    $("resetGame").addEventListener("click", () => { $("confirmReset").hidden = false; });
+    $("confirmNo").addEventListener("click", () => { $("confirmReset").hidden = true; });
+    $("confirmYes").addEventListener("click", () => {
+      $("confirmReset").hidden = true;
+      mutate(s => { const d = defaults(); d.left = s.left; d.right = s.right; d.title = s.title; d.sub = s.sub; d.banner = s.banner; Object.keys(d).forEach(k => { s[k] = d[k]; }); });
+    });
+    $("openDisplay").addEventListener("click", (e) => { e.preventDefault(); location.hash = ""; route(); });
+  }
+  function stopClock(s) { if (s.running) { s.clockMs = remaining(s); s.running = false; } }
+  function showErr(t) { $("cpErr").textContent = t; }
+
+  let lastLR = "";
+  function paintControl() {
+    if (lastLR !== S.left + S.right) { lastLR = S.left + S.right; buildTeamCards(); }
+    ["uf", "fsu"].forEach(k => { if (cards[k]) { cards[k].sc.textContent = S.score[k]; cards[k].toLbl.textContent = S.timeouts[k] + " timeouts left"; } });
+    $("cpClock").textContent = fmt(remaining(S));
+    const cb = $("clockBtn"); cb.textContent = S.running ? "Stop clock" : "Start clock"; cb.className = "b " + (S.running ? "halt" : "go");
+    [...$("periodBtns").children].forEach(b => b.classList.toggle("on", b.dataset.p === S.period));
+    [...$("possBtns").children].forEach(b => b.classList.toggle("on", b.dataset.k === S.poss));
+    [...$("downBtns").children].forEach(b => b.classList.toggle("on", +b.dataset.n === S.down));
+    $("flagBtn").classList.toggle("on", S.flag);
+    syncInput("distance", S.distance); syncInput("ballOn", S.ballOn);
+    syncInput("eventTitle", S.title); syncInput("eventSub", S.sub); syncInput("bannerText", S.banner);
+  }
+  function syncInput(id, v) { const i = $(id); if (document.activeElement !== i) i.value = v; }
+
+  // ---------- state flow ----------
+  function render() {
+    paintStage(mainV, S); paintStage(prevV, S);
+    if (!$("control").hidden) paintControl();
+  }
+
+  let writing = false, queued = false;
+  function mutate(fn) {
+    const next = sanitize(JSON.parse(JSON.stringify(S)));
+    fn(next);
+    next.rev = (S.rev || 0) + 1;
+    S = sanitize(next);
+    render();
+    if (bc) { try { bc.postMessage(S); } catch (e) {} }
+    push();
+  }
+  async function push() {
+    if (!ref || !authed) return;
+    if (writing) { queued = true; return; }
+    writing = true;
+    try { await dbSet(ref, JSON.parse(JSON.stringify(S))); showErr(""); }
+    catch (e) {
+      const code = String(e && e.code || "");
+      showErr(code.includes("PERMISSION_DENIED") || code.includes("permission")
+        ? "This account isn't allowed to change the board. Check the UID in your database rules."
+        : "Couldn't save that change (" + (code || "network") + "). Screens on other devices may not show it yet.");
+    }
+    writing = false;
+    if (queued) { queued = false; push(); }
+  }
+
+  if (bc) bc.onmessage = (ev) => { const n = sanitize(ev.data); if ((n.rev || 0) >= (S.rev || 0)) { S = n; render(); } };
+
+  function setConn(state, text) {
+    $("connLabel").textContent = text;
+    const c = $("cpConn"); c.innerHTML = ""; const d = el("span", "dot" + (state === "ok" ? " ok" : state === "bad" ? " bad" : ""));
+    c.append(d, document.createTextNode(text));
+  }
+
+  function connect() {
+    setConn("", "Connecting…");
+    let gotIt = false;
+    const timer = setTimeout(() => { if (!gotIt) setConn("bad", "Can't reach the scoreboard server. Showing the last known score."); }, 10000);
+    try {
+      const app = initializeApp(firebaseConfig);
+      fdb = getDatabase(app);
+      auth = getAuth(app);
+    } catch (e) {
+      clearTimeout(timer);
+      setConn("bad", "Firebase isn't set up yet. Paste your config into firebase-config.js.");
+      return;
+    }
+    onValue(dbRef(fdb, ".info/serverTimeOffset"), (snap) => { offset = Number(snap.val()) || 0; });
+    onValue(dbRef(fdb, ".info/connected"), (snap) => {
+      if (snap.val() === true) setConn("ok", "Live sync on");
+      else if (gotIt) setConn("bad", "Reconnecting…");
+    });
+    ref = dbRef(fdb, "board/live");
+    onValue(ref, (snap) => {
+      gotIt = true; clearTimeout(timer); dbLive = true;
+      const v = snap.val();
+      if (v) {
+        const n = sanitize(v);
+        if (!writing || (n.rev || 0) >= (S.rev || 0)) { S = n; render(); }
+      }
+    }, (err) => {
+      clearTimeout(timer); dbLive = false;
+      setConn("bad", "Can't read the board (" + (err && err.code || "error") + "). Check your database rules.");
+    });
+
+    onAuthStateChanged(auth, (u) => {
+      authed = !!u;
+      document.body.classList.toggle("authed", authed);
+      requestAnimationFrame(resize);
+    });
+    $("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("loginErr").textContent = "";
+      try { await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginPass").value); $("loginPass").value = ""; }
+      catch (err) { $("loginErr").textContent = "Sign-in failed. Check the email and password you set up in Firebase."; }
+    });
+    $("signOutBtn").addEventListener("click", () => signOut(auth));
+  }
+
+  // ---------- routing & sizing ----------
+  function route() {
+    const ctl = location.hash === "#control";
+    $("control").hidden = !ctl;
+    $("display").hidden = ctl;
+    requestAnimationFrame(resize);
+    render();
+  }
+  function resize() {
+    if (!$("display").hidden) fitStage(mainV.stage, $("display"));
+    if (!$("control").hidden) fitStage(prevV.stage, $("previewBox"));
+  }
+  window.addEventListener("hashchange", route);
+  window.addEventListener("resize", resize);
+  if ("ResizeObserver" in window) new ResizeObserver(resize).observe($("previewBox"));
+
+  // tick the clock; the control view auto-stops at 0:00
+  setInterval(() => {
+    paintClock(mainV, S); paintClock(prevV, S);
+    if (!$("control").hidden) $("cpClock").textContent = fmt(remaining(S));
+    if (S.running && remaining(S) <= 0 && !$("control").hidden && authed) mutate(s => { s.running = false; s.clockMs = 0; });
+  }, 100);
+
+  // wake lock for TV / signage use
+  if (navigator.wakeLock) { navigator.wakeLock.request("screen").catch(() => {}); }
+
+  buildStaticControls();
+  route();
+  connect();
+})();
+</script>
+</body>
+</html>
