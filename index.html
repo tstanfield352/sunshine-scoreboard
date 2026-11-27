@@ -209,7 +209,7 @@ button, input, select { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) { .ht, .ht::after, .ht-team, .ht-row, .ht-foot .next i { animation: none; } }
 
 /* ---------- FINAL / WIN TAKEOVER ---------- */
-.fn { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 6; display: grid; grid-template-rows: 230px 1fr 110px; overflow: hidden;
+.fn { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 6; display: grid; grid-template-rows: 210px 1fr 110px; overflow: hidden;
   background:
     radial-gradient(900px 620px at var(--wx, 50%) 46%, color-mix(in srgb, var(--W1) 60%, transparent), transparent 70%),
     linear-gradient(105deg, color-mix(in srgb, var(--L1) 40%, transparent) 0 14%, transparent 40%),
@@ -233,33 +233,34 @@ button, input, select { font: inherit; color: inherit; }
 @keyframes fnSlam { 0% { opacity: 0; transform: scale(2.4); } 60% { opacity: 1; } 100% { opacity: 1; transform: scale(1); } }
 @keyframes fnShine { from { background-position: 100% 0; } to { background-position: -50% 0; } }
 .fn-body { display: grid; grid-template-columns: 540px 1fr 540px; }
-.fn-team { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 40px; animation: htRise .8s ease-out .3s both; transition: opacity .6s, filter .6s; }
+.fn-team { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 40px 28px; animation: htRise .8s ease-out .3s both; transition: opacity .6s, filter .6s; }
 .fn-team.r { animation-delay: .4s; }
 .fn-team.lose { opacity: .55; filter: saturate(.35); }
-.fn-logowrap { position: relative; width: 160px; height: 160px; display: grid; place-items: center; }
+.fn-logowrap { position: relative; width: 130px; height: 130px; display: grid; place-items: center; }
 .fn-rays { position: absolute; left: 50%; top: 50%; width: 420px; height: 420px; margin: -210px 0 0 -210px; border-radius: 50%; display: none;
   background: repeating-conic-gradient(color-mix(in srgb, var(--c2) 38%, transparent) 0 8deg, transparent 8deg 22deg);
   -webkit-mask: radial-gradient(closest-side, #000 25%, transparent 100%); mask: radial-gradient(closest-side, #000 25%, transparent 100%);
   animation: fnSpin 14s linear infinite; }
 .fn-team.win .fn-rays { display: block; }
 @keyframes fnSpin { to { transform: rotate(360deg); } }
-.fn-logo { position: relative; width: 160px; height: 160px; object-fit: contain; filter: drop-shadow(0 10px 30px rgba(0,0,0,.55)); }
+.fn-logo { position: relative; width: 130px; height: 130px; object-fit: contain; filter: drop-shadow(0 10px 30px rgba(0,0,0,.55)); }
 .fn-logo[hidden] { display: none !important; }
 .fn-team.win .fn-logo { animation: fnBob 2.4s ease-in-out infinite; }
 @keyframes fnBob { 0%,100% { transform: translateY(0) scale(1.05); } 50% { transform: translateY(-12px) scale(1.12); } }
 .fn-school { margin-top: 12px; font-size: 30px; font-weight: 600; letter-spacing: .22em; color: var(--c2); text-transform: uppercase; white-space: nowrap; }
 .fn-school b { font-weight: 900; margin-right: .4em; letter-spacing: .06em; }
 .fn-school b:empty { display: none; }
-.fn-mascot { font-size: 76px; font-weight: 900; line-height: .9; text-transform: uppercase; white-space: nowrap; }
-.fn-score { font-size: 200px; font-weight: 800; line-height: .82; margin-top: 12px; font-variant-numeric: tabular-nums; }
+.fn-mascot { font-size: 68px; font-weight: 900; line-height: .9; text-transform: uppercase; white-space: nowrap; }
+.fn-score { font-size: 170px; font-weight: 800; line-height: .82; margin-top: 10px; font-variant-numeric: tabular-nums; }
 .fn-team.win .fn-score { color: var(--c2); text-shadow: 0 0 70px color-mix(in srgb, var(--c2) 55%, transparent); animation: fnGlow 1.8s ease-in-out infinite alternate; }
 @keyframes fnGlow { from { text-shadow: 0 0 30px color-mix(in srgb, var(--c2) 35%, transparent); } to { text-shadow: 0 0 90px color-mix(in srgb, var(--c2) 70%, transparent); } }
-.fn-rec { margin-top: 8px; font-size: 30px; font-weight: 600; letter-spacing: .14em; color: var(--ink-dim); min-height: 36px; }
+.fn-rec { margin-top: 6px; font-size: 28px; font-weight: 600; letter-spacing: .14em; color: var(--ink-dim); min-height: 36px; }
 .fn-badge { position: absolute; top: -6px; right: 70px; font-size: 26px; font-weight: 900; letter-spacing: .2em; color: #111; background: var(--c2); padding: 4px 16px; border-radius: 6px; transform: rotate(8deg); display: none; animation: fnPop .5s cubic-bezier(.2,1.6,.4,1) 1.2s both; }
 .fn-team.r .fn-badge { right: auto; left: 70px; transform: rotate(-8deg); }
 .fn-team.win .fn-badge { display: block; }
 @keyframes fnPop { from { opacity: 0; scale: .2; } to { opacity: 1; scale: 1; } }
-.fn-team .ht-leaders { margin-top: 18px; gap: 10px; }
+.fn-team .ht-leaders { margin-top: 14px; gap: 8px; }
+.fn-team .ht-ld { padding-top: 8px; }
 .fn-mid { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 22px; padding: 4px 40px 0; border-left: 2px solid var(--line); border-right: 2px solid var(--line); background: rgba(0,0,0,.3); }
 .fn-line { border-collapse: collapse; font-variant-numeric: tabular-nums; animation: htRise .6s ease-out .5s both; }
 .fn-line th { font: 700 18px var(--text); letter-spacing: .2em; color: var(--ink-dim); padding: 0 18px 6px; text-align: center; }
