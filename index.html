@@ -97,11 +97,35 @@ button, input, select { font: inherit; color: inherit; }
 @keyframes flash { 0% { transform: translateY(-50%) scaleY(0); } 8%, 88% { transform: translateY(-50%) scaleY(1); } 100% { transform: translateY(-50%) scaleY(0); } }
 
 .center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border-left: 2px solid var(--line); border-right: 2px solid var(--line); background: rgba(0,0,0,.25); }
-.period { font-size: 64px; font-weight: 700; letter-spacing: .2em; color: var(--ink-dim); text-transform: uppercase; }
-.clock { font-size: 200px; font-weight: 700; line-height: .9; font-variant-numeric: tabular-nums; }
+.period { font-size: 56px; font-weight: 700; letter-spacing: .2em; color: var(--ink-dim); text-transform: uppercase; }
+.clock { font-size: 180px; font-weight: 700; line-height: .9; font-variant-numeric: tabular-nums; }
 .clock.stopped { color: var(--ink-dim); }
-.dd { font-size: 64px; font-weight: 800; letter-spacing: .04em; margin-top: 14px; min-height: 70px; }
+.dd { font-size: 60px; font-weight: 800; letter-spacing: .04em; margin-top: 8px; min-height: 64px; }
 .spot { font-size: 34px; font-weight: 600; color: var(--ink-dim); letter-spacing: .12em; text-transform: uppercase; min-height: 40px; }
+.fieldbar { position: relative; width: 440px; height: 58px; margin-top: 16px; border-radius: 6px; overflow: hidden; background: #1d2a1f; box-shadow: inset 0 0 0 2px rgba(255,255,255,.08); }
+.fieldbar[hidden] { display: none !important; }
+.fieldbar .ez { position: absolute; top: 0; bottom: 0; width: 9%; }
+.fieldbar .ez.l { left: 0; } .fieldbar .ez.r { right: 0; }
+.fieldbar .yl { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,.16); }
+.fieldbar .los { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: #4aa3ff; transition: left .6s ease; }
+.fieldbar .ltg { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: var(--flag); transition: left .6s ease; }
+.fieldbar .ltg[hidden] { display: none !important; }
+.fieldbar .ball { position: absolute; top: 50%; width: 34px; height: 20px; margin: -10px 0 0 -17px; transition: left .6s ease; color: #a0522d; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+.fieldbar .ball svg { width: 100%; height: 100%; }
+.drive { font: 600 26px var(--display); color: var(--ink-dim); letter-spacing: .08em; text-transform: uppercase; min-height: 30px; margin-top: 6px; }
+.rz { margin-top: 12px; font-size: 34px; font-weight: 900; letter-spacing: .24em; color: #fff; background: #d62828; padding: 4px 24px; border-radius: 6px; animation: pulse 1s ease-in-out infinite alternate; }
+.rz[hidden] { display: none !important; }
+.center.redzone { box-shadow: inset 0 0 120px rgba(214,40,40,.35); }
+.wp { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.wp[hidden] { display: none !important; }
+.wp .lbl2 { font: 600 20px var(--text); letter-spacing: .24em; color: var(--ink-dim); text-transform: uppercase; }
+.wp .row { display: flex; align-items: center; gap: 14px; font-size: 32px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.wp .bar { width: 380px; height: 14px; border-radius: 7px; overflow: hidden; display: flex; background: var(--line); }
+.wp .bar i { display: block; height: 100%; transition: width .8s ease; }
+.status-pill.live { animation: livepulse 1.6s ease-in-out infinite; }
+@keyframes livepulse { 0%,100% { box-shadow: 0 0 0 0 rgba(61,220,132,0); } 50% { box-shadow: 0 0 0 8px rgba(61,220,132,.18); } }
+.banner span.in { animation: slidein .5s ease-out; }
+@keyframes slidein { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 .flagchip { margin-top: 18px; background: var(--flag); color: #111; font-size: 52px; font-weight: 900; letter-spacing: .2em; padding: 6px 34px; border-radius: 6px; animation: pulse 1s ease-in-out infinite alternate; }
 @keyframes pulse { from { opacity: 1; } to { opacity: .65; } }
 
@@ -119,7 +143,7 @@ button, input, select { font: inherit; color: inherit; }
 .conn { position: absolute; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); font: 500 12px var(--text); color: var(--ink-dim); opacity: .0; transition: opacity .3s; }
 #display:hover .conn { opacity: .8; }
 
-@media (prefers-reduced-motion: reduce) { .score.bump, .flagchip { animation: none; } .flash.on { animation-duration: .01s; animation-delay: 0s; } }
+@media (prefers-reduced-motion: reduce) { .score.bump, .flagchip, .rz, .status-pill.live, .banner span.in { animation: none; } .flash.on { animation-duration: .01s; animation-delay: 0s; } }
 
 /* ---------- CONTROL PANEL ---------- */
 #control { min-height: 100%; background: var(--night); padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -373,7 +397,11 @@ import { firebaseConfig } from "./firebase-config.js";
     const pill = el("div", "status-pill", "");
     const srcNote = el("div", "srcnote", "");
     const pw = el("div", "pillwrap"); pw.append(pill, srcNote);
-    top.append(ev, pw);
+    const wp = el("div", "wp"); wp.hidden = true;
+    const wpLbl = el("div", "lbl2", "Win probability");
+    const wpRow = el("div", "row"); const wpL = el("span", "", ""); const wpBar = el("div", "bar"); const wpLi = el("i"); const wpRi = el("i"); wpBar.append(wpLi, wpRi); const wpR = el("span", "", "");
+    wpRow.append(wpL, wpBar, wpR); wp.append(wpLbl, wpRow);
+    top.append(ev, wp, pw);
 
     const field = el("div", "field");
     const mkTeam = (side) => {
@@ -396,7 +424,14 @@ import { firebaseConfig } from "./firebase-config.js";
     const center = el("div", "center");
     const period = el("div", "period"); const clock = el("div", "clock"); const dd = el("div", "dd"); const spot = el("div", "spot");
     const flag = el("div", "flagchip", "FLAG"); flag.hidden = true;
-    center.append(period, clock, dd, spot, flag);
+    const fb = el("div", "fieldbar"); fb.hidden = true;
+    const ezL = el("div", "ez l"), ezR = el("div", "ez r"); fb.append(ezL, ezR);
+    for (let y = 10; y <= 90; y += 10) { const l = el("div", "yl"); l.style.left = (9 + y * 0.82) + "%"; fb.append(l); }
+    const los = el("div", "los"), ltg = el("div", "ltg"), ball = el("div", "ball"); ball.innerHTML = '<svg viewBox="0 0 34 20" aria-hidden="true"><ellipse cx="17" cy="10" rx="16" ry="9" fill="currentColor"/><path d="M11 10h12M14 7.5v5M17 7.5v5M20 7.5v5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    fb.append(los, ltg, ball);
+    const drive = el("div", "drive");
+    const rz = el("div", "rz", "RED ZONE"); rz.hidden = true;
+    center.append(period, clock, dd, spot, fb, drive, rz, flag);
     field.append(L.t, center, R.t);
 
     const rail = el("div", "rail");
@@ -406,7 +441,7 @@ import { firebaseConfig } from "./firebase-config.js";
     rail.append(TL.w, banner, TR.w);
 
     stage.append(top, field, rail);
-    return { stage, evT, evS, pill, srcNote, L, R, period, clock, dd, spot, flag, TL, TR, banner, lastFlashAt: 0, shown: { uf: null, fsu: null } };
+    return { stage, evT, evS, pill, srcNote, wp, wpL, wpR, wpLi, wpRi, fb, ezL, ezR, los, ltg, ball, drive, rz, center, lastPlayShown: "", L, R, period, clock, dd, spot, flag, TL, TR, banner, lastFlashAt: 0, shown: { uf: null, fsu: null } };
   }
 
   function paintStage(V, st) {
@@ -457,16 +492,54 @@ import { firebaseConfig } from "./firebase-config.js";
     V.flag.hidden = !st.flag;
     const playText = st.playText || "";
     const usePlay = st.bannerMode === "lastplay" && playText;
-    V.banner.classList.toggle("play", !!usePlay);
-    V.banner.textContent = "";
-    V.banner.append(el("span", "", usePlay ? playText : st.banner));
+    const bannerText = usePlay ? playText : st.banner;
+    if (V.banner.dataset.t !== bannerText) {
+      V.banner.dataset.t = bannerText;
+      V.banner.classList.toggle("play", !!usePlay);
+      V.banner.textContent = "";
+      V.banner.append(el("span", usePlay && V.lastPlayShown ? "in" : "", bannerText));
+      V.lastPlayShown = bannerText;
+    }
+
+    // field position bar: yardLine is measured from the home team's goal line
+    const active = !["PRE", "HALF", "FINAL"].includes(st.period);
+    if (active && st.yardLine != null && st.homeKey && st.poss) {
+      const homeOnRight = st.right === st.homeKey;
+      const pos = (yl) => { const y = Math.max(0, Math.min(100, yl)); return 9 + (homeOnRight ? (100 - y) : y) * 0.82; };
+      const dir = st.poss === st.homeKey ? 1 : -1;      // home attacks the away goal (yardLine grows)
+      const goal = (st.ddText || "").toLowerCase().includes("goal");
+      V.fb.hidden = false;
+      V.ezL.style.background = TEAMS[st.left].c1; V.ezR.style.background = TEAMS[st.right].c1;
+      V.los.style.left = pos(st.yardLine) + "%";
+      V.ball.style.left = pos(st.yardLine) + "%";
+      V.ltg.hidden = goal || !st.distanceNum;
+      V.ltg.style.left = pos(st.yardLine + dir * (st.distanceNum || 0)) + "%";
+    } else V.fb.hidden = true;
+    V.drive.textContent = active ? (st.driveText || "") : "";
+    V.rz.hidden = !(active && st.isRedZone);
+    V.center.classList.toggle("redzone", !!(active && st.isRedZone));
+
+    // win probability
+    if (st.winHome != null && st.homeKey && st.awayKey && st.period !== "FINAL") {
+      const lp = st.left === st.homeKey ? st.winHome : 1 - st.winHome;
+      V.wp.hidden = false;
+      V.wpL.textContent = Math.round(lp * 100) + "%"; V.wpR.textContent = Math.round((1 - lp) * 100) + "%";
+      V.wpL.style.color = TEAMS[st.left].c2; V.wpR.style.color = TEAMS[st.right].c2;
+      V.wpLi.style.width = (lp * 100) + "%"; V.wpLi.style.background = TEAMS[st.left].c2;
+      V.wpRi.style.width = ((1 - lp) * 100) + "%"; V.wpRi.style.background = TEAMS[st.right].c2;
+    } else V.wp.hidden = true;
     paintClock(V, st);
   }
   function paintClock(V, st) {
     const ms = remaining(st);
     V.clock.textContent = (st.period === "FINAL" || st.period === "HALF" || st.period === "PRE") && !st.running && ms === QTR ? "15:00" : fmt(ms);
     if (st.period === "FINAL") V.clock.textContent = "0:00";
-    if (st.clockText) V.clock.textContent = st.clockText;
+    if (st.clockSec != null) {
+      let sec = st.clockSec;
+      if (st.ticking && st.clockAt) sec = Math.max(0, st.clockSec - Math.min(40, (now() - st.clockAt) / 1000));
+      const t = Math.ceil(sec);
+      V.clock.textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
+    } else if (st.clockText) V.clock.textContent = st.clockText;
     V.clock.classList.toggle("stopped", !(st.running || st.isLive));
   }
   const varCache = {};
@@ -595,7 +668,7 @@ import { firebaseConfig } from "./firebase-config.js";
     [...$("sourceBtns").children].forEach(b => b.classList.toggle("on", b.dataset.src === S.source));
     [...$("bannerModeBtns").children].forEach(b => b.classList.toggle("on", b.dataset.bm === S.bannerMode));
     $("sourceNote").textContent = S.source === "auto"
-      ? "Score, clock, quarter, possession, down and timeouts come from the live game feed (ESPN) every 10 seconds, about 10–30 seconds behind TV. The score buttons below are ignored. Flag, banner and title still work."
+      ? "Score, clock, quarter, possession, down, field position, win probability and timeouts come from the live game feed (ESPN), checked every 4 seconds. The clock ticks between updates. The score buttons below are ignored. Flag, banner and title still work."
       : "You control everything with the buttons below. Switch back to Automatic any time.";
     document.body.classList.toggle("auto-src", S.source === "auto");
   }
@@ -643,6 +716,21 @@ import { firebaseConfig } from "./firebase-config.js";
       out.clockText = isNaN(d) ? "" : d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
     }
     out.poss = keyForEspn(sit.possession);
+    out.homeKey = home; out.awayKey = away;
+    out.yardLine = sit.yardLine != null ? Number(sit.yardLine) : null;
+    out.distanceNum = Number(sit.distance) || 0;
+    out.isRedZone = !!sit.isRedZone;
+    if (type.state === "in" && st.displayClock) {
+      const m = /^(\d+):(\d{2})/.exec(st.displayClock), s2 = /^(\d+(?:\.\d+)?)$/.exec(st.displayClock);
+      out.clockSec = m ? (+m[1]) * 60 + (+m[2]) : (s2 ? +s2[1] : null);
+    }
+    const prob = sit.lastPlay && sit.lastPlay.probability;
+    if (prob && prob.homeWinPercentage != null) out.winHome = Number(prob.homeWinPercentage);
+    const drv = sit.lastPlay && sit.lastPlay.drive;
+    if (drv && drv.description) {
+      const res = drv.result ? " · " + String(drv.result).replace(/_/g, " ").toLowerCase() : "";
+      out.driveText = (drv.result ? "Last drive: " : "Drive: ") + drv.description.replace(/yards/g, "yds") + res;
+    }
     out.ddText = sit.shortDownDistanceText || "";
     out.spotText = sit.possessionText || "";
     const lp = sit.lastPlay;
@@ -658,13 +746,22 @@ import { firebaseConfig } from "./firebase-config.js";
     clearTimeout(liveTimer);
     if (S.source !== "auto") { liveTimer = setTimeout(pollLive, 5000); return; }
     try {
-      const url = ESPN_SB + "?dates=" + S.gameDate + "&groups=80&limit=300&_=" + Math.floor(Date.now() / 10000);
+      const url = ESPN_SB + "?dates=" + S.gameDate + "&groups=80&limit=300&_=" + Math.floor(Date.now() / 4000);
       const r = await fetch(url, { cache: "no-store" });
       if (!r.ok) throw new Error("HTTP " + r.status);
       const j = await r.json();
       const ev = (j.events || []).find(e => String(e.id) === S.gameId);
       if (!ev) throw new Error("game not found");
       const next = parseEvent(ev);
+      // clock: remember when the feed clock last changed, and whether it ran between changes
+      if (LIVE && next.clockSec != null && LIVE.clockSec != null && next.period === LIVE.period) {
+        if (next.clockSec !== LIVE.clockSec) {
+          next.clockAt = now();
+          const dt = LIVE.clockAt ? (next.clockAt - LIVE.clockAt) / 1000 : 0;
+          const dc = LIVE.clockSec - next.clockSec;
+          next.ticking = dc > 0 && dt > 0 && dc / dt > 0.6 && dc / dt < 1.5;
+        } else { next.clockAt = LIVE.clockAt; next.ticking = LIVE.ticking; }
+      } else { next.clockAt = now(); next.ticking = false; }
       if (LIVE) {
         ["uf", "fsu"].forEach(k => {
           const d = next.score[k] - LIVE.score[k];
@@ -678,7 +775,7 @@ import { firebaseConfig } from "./firebase-config.js";
       liveErr++;
       render();
     }
-    liveTimer = setTimeout(pollLive, liveErr ? Math.min(60000, 10000 * liveErr) : 10000);
+    liveTimer = setTimeout(pollLive, liveErr ? Math.min(60000, 5000 * liveErr) : (document.hidden ? 30000 : 4000));
   }
 
   function liveNote() {
@@ -698,7 +795,10 @@ import { firebaseConfig } from "./firebase-config.js";
         period: LIVE.period, periodLabel: LIVE.periodLabel, clockText: LIVE.clockText,
         running: false, isLive: LIVE.state === "in" && LIVE.period !== "HALF",
         poss: LIVE.poss, ddText: LIVE.ddText, spotText: LIVE.spotText,
-        playText: LIVE.playText, lastScore: LIVE.lastScore || null
+        playText: LIVE.playText, lastScore: LIVE.lastScore || null,
+        clockSec: LIVE.clockSec, clockAt: LIVE.clockAt, ticking: LIVE.ticking,
+        homeKey: LIVE.homeKey, awayKey: LIVE.awayKey, yardLine: LIVE.yardLine, distanceNum: LIVE.distanceNum,
+        isRedZone: LIVE.isRedZone, winHome: LIVE.winHome, driveText: LIVE.driveText
       });
       if (LIVE.sub) v.sub = LIVE.sub;
     }
@@ -807,7 +907,7 @@ import { firebaseConfig } from "./firebase-config.js";
 
   // tick the clock; the control view auto-stops at 0:00
   setInterval(() => {
-    if (S.source !== "auto" || !LIVE) { const v = view(); paintClock(mainV, v); paintClock(prevV, v); }
+    { const v = view(); paintClock(mainV, v); paintClock(prevV, v); }
     if (!$("control").hidden) $("cpClock").textContent = fmt(remaining(S));
     if (S.source === "manual" && S.running && remaining(S) <= 0 && !$("control").hidden && authed) mutate(s => { s.running = false; s.clockMs = 0; });
   }, 100);
