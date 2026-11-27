@@ -419,9 +419,9 @@ a { color: var(--fsu-gold); }
         <div class="btns">
           <button class="b" id="textApply">Update text</button>
           <button class="b" id="swapSides">Swap home / away sides</button>
-          <button class="b" id="winBtn" type="button">Win screen at Final</button>
+          <button class="b" id="winBtn" type="button">Gators win screen</button>
         </div>
-        <p class="note" style="margin:0">The win screen takes over the display when the game goes Final. Preview it any time by adding <code>?preview=final</code> to the display link.</p>
+        <p class="note" style="margin:0">The win screen takes over the display only when the game goes Final with Florida ahead. A Florida State win or a tie keeps the normal Final board. Preview it any time by adding <code>?preview=final</code> to the display link.</p>
         <div class="err" id="cpErr"></div>
       </div>
 
@@ -906,7 +906,8 @@ import { firebaseConfig } from "./firebase-config.js";
   }
 
   function paintFinal(V, st) {
-    const F = V.FN, on = st.period === "FINAL" && st.winScreen !== false;
+    // only a Florida win gets the celebration; any other result leaves the normal Final board up
+    const F = V.FN, on = st.period === "FINAL" && st.winScreen !== false && st.score.uf > st.score.fsu;
     F.root.hidden = !on;
     if (!on) { F.entered = ""; if (F.fx) F.fx.stop(); return; }
     const lk = st.left, rk = st.right, lt = TEAMS[lk], rt = TEAMS[rk];
@@ -1149,7 +1150,7 @@ import { firebaseConfig } from "./firebase-config.js";
     [...$("possBtns").children].forEach(b => b.classList.toggle("on", b.dataset.k === S.poss));
     [...$("downBtns").children].forEach(b => b.classList.toggle("on", +b.dataset.n === S.down));
     $("flagBtn").classList.toggle("on", S.flag);
-    $("winBtn").classList.toggle("on", S.winScreen); $("winBtn").textContent = "Win screen at Final: " + (S.winScreen ? "On" : "Off");
+    $("winBtn").classList.toggle("on", S.winScreen); $("winBtn").textContent = "Gators win screen: " + (S.winScreen ? "On" : "Off");
     syncInput("distance", S.distance); syncInput("ballOn", S.ballOn);
     syncInput("eventTitle", S.title); syncInput("eventSub", S.sub); syncInput("bannerText", S.banner);
     syncInput("gameId", S.gameId); syncInput("gameDate", S.gameDate);
