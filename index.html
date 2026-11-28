@@ -330,6 +330,8 @@ button, input, select { font: inherit; color: inherit; }
 .hub-rec { font: 600 25px var(--text); color: var(--ink-dim); margin-top: 8px; min-height: 32px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hub-rec b { color: var(--ink); font-weight: 700; }
 .hub-lab { font: 700 19px var(--text); letter-spacing: .3em; color: var(--uf-orange); text-transform: uppercase; margin: 26px 0 6px; }
+.hub-lab:has(.hub-wp) { display: flex; justify-content: space-between; align-items: baseline; }
+.hub-wp { letter-spacing: .12em; color: var(--ink); }
 .hub-row { display: grid; grid-template-columns: 104px 58px minmax(0, 1fr) auto; align-items: center; column-gap: 16px; padding: 11px 0; border-top: 2px solid var(--line); }
 .hub-date { text-align: center; line-height: 1; }
 .hub-date small { display: block; font: 700 17px var(--text); letter-spacing: .14em; color: var(--ink-dim); text-transform: uppercase; }
@@ -1044,7 +1046,9 @@ import { firebaseConfig } from "./firebase-config.js";
       head.append(el("h3", "", SPORTS[k].label), el("span", "hub-rank", rankFrom && rankFrom.ufRank ? "#" + rankFrom.ufRank : ""));
       const rec = el("div", "hub-rec");
       if (d.team && d.team.recordSummary) { rec.append(el("b", "", d.team.recordSummary)); if (d.team.standingSummary) rec.append(document.createTextNode("  ·  " + d.team.standingSummary)); }
-      col.append(head, rec, el("div", "hub-lab", "Up next"));
+      const lab = el("div", "hub-lab", "Up next");
+      if (upcoming[0] && upcoming[0].wp != null) lab.append(el("span", "hub-wp", "Win prob " + Math.round(upcoming[0].wp) + "%"));
+      col.append(head, rec, lab);
       if (upcoming.length) upcoming.forEach(g => col.append(hubRow(g, true)));
       else col.append(el("div", "hub-none", recent.length ? "No more games scheduled yet" : "Schedule not posted yet"));
       col.append(el("div", "hub-lab", "Recent results"));
@@ -1391,6 +1395,24 @@ import { firebaseConfig } from "./firebase-config.js";
     const team = (res.find(j => j.team) || {}).team || null;
     return { team, games, ok: res.some(j => j.events) };
   }
+  // ESPN's pregame matchup predictor for Florida's very next game (hub "Up next")
+  const WP_CACHE = {};
+  async function nextWinProb(sport) {
+    const d = ALL[sport], t = Date.now();
+    const g = d && (d.games || []).find(x => x.state !== "post" && t - x.date < STALE_PRE);
+    if (!g) return;
+    const hit = WP_CACHE[g.id];
+    if (hit && t - hit.at < 600000) { g.wp = hit.wp; return; }
+    try {
+      const r = await fetch(ESPN + SPORTS[sport].path + "/summary?event=" + g.id, { cache: "no-store" });
+      const j = r.ok ? await r.json() : {};
+      const p = j.predictor || {}, me = [p.homeTeam, p.awayTeam].find(x => x && String(x.id || (x.team && x.team.id)) === UF_ID);
+      let wp = me ? Number(me.gameProjection) : NaN;
+      if (!(wp >= 0) && p.homeTeam && p.awayTeam) wp = Number(g.home ? p.homeTeam.gameProjection : p.awayTeam.gameProjection);
+      g.wp = wp >= 0 && wp <= 100 ? wp : null;
+      WP_CACHE[g.id] = { wp: g.wp, at: t };
+    } catch (e) {}
+  }
   function gameLabel(g) {
     const day = g.date.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
     const vs = (g.home || g.neutral ? "vs " : "at ") + g.school;
@@ -1482,6 +1504,7 @@ import { firebaseConfig } from "./firebase-config.js";
     const sports = Object.keys(SPORTS);
     const res = await Promise.all(sports.map(fetchSchedule));
     sports.forEach((k, i) => { if (res[i].ok || !ALL[k]) ALL[k] = res[i]; });
+    await Promise.all(sports.map(nextWinProb));
     allAt = Date.now();
     autoTick(); render();
   }
