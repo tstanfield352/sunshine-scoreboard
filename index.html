@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sunshine Showdown Scoreboard</title>
+<title>Gators Scoreboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -19,7 +19,7 @@
   --uf-orange: #fa4616;
   --uf-blue: #0021a5;
   --fsu-garnet: #782f40;
-  --fsu-gold: #ceb888;
+  --gold: #ceb888;
   --flag: #ffd400;
   --live: #3ddc84;
   --stop: #ff5a5f;
@@ -33,7 +33,7 @@ body.authed #loginCard { display: none; }
 body.auto-src #teamCards, body.auto-src #manualGame { opacity: .45; }
 body { background: var(--night); color: var(--ink); font-family: var(--text); }
 button, input, select { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--fsu-gold); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
 /* ---------- DISPLAY ---------- */
 #display { position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; overflow: hidden; background: var(--night); }
@@ -165,7 +165,7 @@ button, input, select { font: inherit; color: inherit; }
 .pip.used { background: transparent; box-shadow: inset 0 0 0 2px var(--line); }
 .banner.play { font-size: 27px; font-weight: 600; letter-spacing: .03em; text-transform: none; color: var(--ink); line-height: 1.25; }
 .banner.play span { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.banner { display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 30px; font-size: 40px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--fsu-gold); border-left: 2px solid var(--line); border-right: 2px solid var(--line); text-wrap: balance; }
+.banner { display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 30px; font-size: 40px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); border-left: 2px solid var(--line); border-right: 2px solid var(--line); text-wrap: balance; }
 
 .conn { position: absolute; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); font: 500 12px var(--text); color: var(--ink-dim); opacity: .0; transition: opacity .3s; }
 #display:hover .conn { opacity: .8; }
@@ -229,7 +229,7 @@ button, input, select { font: inherit; color: inherit; }
 .ht-foot { display: flex; align-items: center; justify-content: space-between; padding: 0 72px; border-top: 2px solid var(--line); background: rgba(13,17,27,.85); }
 .ht-foot .ev { font-size: 36px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .ht-foot .sub { font: 500 22px var(--text); color: var(--ink-dim); letter-spacing: .04em; }
-.ht-foot .next { font-size: 34px; font-weight: 800; letter-spacing: .2em; color: var(--fsu-gold); text-transform: uppercase; }
+.ht-foot .next { font-size: 34px; font-weight: 800; letter-spacing: .2em; color: var(--gold); text-transform: uppercase; }
 .ht-foot .next i { font-style: normal; display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--live); margin-right: 16px; vertical-align: middle; animation: pulse 1s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .ht, .ht::after, .ht-team, .ht-row, .ht-foot .next i { animation: none; } }
 
@@ -311,6 +311,42 @@ button, input, select { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) { .fn, .fn::after, .fn-title, .fn-kicker, .fn-team, .fn-rays, .fn-logo, .fn-score, .fn-badge, .fn-line { animation: none !important; } .fn canvas.fx { display: none; } }
 @media (prefers-reduced-motion: reduce) { .score.bump, .flagchip, .rz, .status-pill.live, .banner span.in { animation: none; } .flash.on { animation-duration: .01s; animation-delay: 0s; } }
 
+/* ---------- BETWEEN-GAMES SLIDE: all three Gator teams ---------- */
+.hub { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 7; overflow: hidden; display: grid; grid-template-rows: 210px minmax(0, 1fr) 76px;
+  background: radial-gradient(1100px 600px at 50% -10%, color-mix(in srgb, var(--uf-blue) 70%, transparent), transparent 75%), linear-gradient(#08102a, #05070d 60%); }
+.hub[hidden] { display: none !important; }
+.hub::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(115deg, rgba(255,255,255,.025) 0 2px, transparent 2px 46px); }
+.hub > * { position: relative; z-index: 1; }
+.hub-head { display: flex; align-items: center; justify-content: center; gap: 36px; }
+.hub-head img { width: 150px; height: 150px; object-fit: contain; filter: drop-shadow(0 10px 30px rgba(0,0,0,.5)); }
+.hub-kicker { font: 700 26px var(--text); letter-spacing: .45em; color: var(--uf-orange); text-transform: uppercase; }
+.hub-title { font-size: 128px; font-weight: 900; line-height: .85; letter-spacing: .06em; text-transform: uppercase; }
+.hub-body { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; padding: 0 64px 28px; min-height: 0; }
+.hub-col { display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: rgba(13,17,27,.82); border: 2px solid var(--line); border-top: 8px solid var(--uf-orange); border-radius: 12px; padding: 24px 30px; }
+.hub-sport { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.hub-sport h3 { margin: 0; font-size: 50px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; line-height: 1; white-space: nowrap; }
+.hub-rank { flex: none; font-size: 40px; font-weight: 900; background: var(--uf-orange); color: #fff; padding: 2px 16px; border-radius: 8px; }
+.hub-rank:empty { display: none; }
+.hub-rec { font: 600 25px var(--text); color: var(--ink-dim); margin-top: 8px; min-height: 32px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hub-rec b { color: var(--ink); font-weight: 700; }
+.hub-lab { font: 700 19px var(--text); letter-spacing: .3em; color: var(--uf-orange); text-transform: uppercase; margin: 26px 0 6px; }
+.hub-row { display: grid; grid-template-columns: 104px 58px minmax(0, 1fr) auto; align-items: center; column-gap: 16px; padding: 11px 0; border-top: 2px solid var(--line); }
+.hub-date { text-align: center; line-height: 1; }
+.hub-date small { display: block; font: 700 17px var(--text); letter-spacing: .14em; color: var(--ink-dim); text-transform: uppercase; }
+.hub-date span { font-size: 34px; font-weight: 800; text-transform: uppercase; white-space: nowrap; }
+.hub-row img { width: 58px; height: 58px; object-fit: contain; }
+.hub-opp { min-width: 0; }
+.hub-opp div { font-size: 30px; font-weight: 800; text-transform: uppercase; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hub-opp div i { font-style: normal; color: var(--ink-dim); font-weight: 700; margin-right: .3em; }
+.hub-opp small { display: block; font: 500 20px var(--text); color: var(--ink-dim); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hub-wl { font-size: 34px; font-weight: 900; width: 104px; text-align: center; }
+.hub-wl.w { color: var(--live); } .hub-wl.l { color: var(--stop); }
+.hub-score { font-size: 38px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hub-row.today { background: linear-gradient(90deg, color-mix(in srgb, var(--uf-orange) 22%, transparent), transparent); }
+.hub-none { font: 500 24px var(--text); color: var(--ink-dim); padding: 14px 0; border-top: 2px solid var(--line); }
+.hub-foot { display: flex; align-items: center; justify-content: space-between; padding: 0 64px; border-top: 2px solid var(--line); background: rgba(13,17,27,.85); font: 500 22px var(--text); color: var(--ink-dim); }
+.hub-foot b { font: 800 30px var(--display); letter-spacing: .2em; color: var(--uf-orange); text-transform: uppercase; }
+
 /* ---------- CONTROL PANEL ---------- */
 #control { min-height: 100%; background: var(--night); padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .cp { max-width: 1100px; margin: 0 auto; display: grid; gap: 16px; }
@@ -346,7 +382,7 @@ input[type=text], select { background: var(--rail); border: 1px solid var(--line
 .note { font-size: 13px; color: var(--ink-dim); line-height: 1.5; }
 .note code { background: var(--rail); padding: 1px 6px; border-radius: 4px; }
 .err { color: var(--stop); font-size: 13px; min-height: 1em; }
-a { color: var(--fsu-gold); }
+a { color: var(--gold); }
 </style>
 </head>
 <body>
@@ -383,6 +419,27 @@ a { color: var(--fsu-gold); }
       <span class="note" style="align-self:center;margin:0">Plays on this preview only. TVs won't see it.</span>
     </div>
 
+    <div class="card" id="gameCard">
+      <h2>Game</h2>
+      <div class="btns" id="modeBtns">
+        <button class="b" data-mode="auto" type="button">Automatic: follow the Gators</button>
+        <button class="b" data-mode="pinned" type="button">I pick the game</button>
+      </div>
+      <p class="note" id="modeNote" style="margin:0"></p>
+      <div class="lbl" style="margin-top:4px">Pick a game (switches to "I pick the game")</div>
+      <div class="btns" id="sportBtns">
+        <button class="b" data-sport="football" type="button">Football</button>
+        <button class="b" data-sport="mbb" type="button">Men's Basketball</button>
+        <button class="b" data-sport="wbb" type="button">Women's Basketball</button>
+      </div>
+      <div class="field-row">
+        <div style="flex:3 1 260px"><label class="lbl" for="gameSel">Florida's schedule</label><select id="gameSel"></select></div>
+        <button class="b go" id="gamePick" type="button">Show this game</button>
+        <button class="b" id="gameReload" type="button">Refresh list</button>
+      </div>
+      <p class="note" id="gameNote" style="margin:0"></p>
+    </div>
+
     <div class="card" id="sourceCard">
       <h2>Score source</h2>
       <div class="btns" id="sourceBtns">
@@ -412,7 +469,7 @@ a { color: var(--fsu-gold); }
 
     <div class="grid2">
       <div class="card" id="manualGame">
-        <h2>Clock &amp; quarter</h2>
+        <h2 id="clockCardTitle">Clock &amp; quarter</h2>
         <div class="row1" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
           <div class="cpclock" id="cpClock">15:00</div>
           <button class="b go" id="clockBtn" style="min-width:120px">Start clock</button>
@@ -420,14 +477,14 @@ a { color: var(--fsu-gold); }
         <div class="field-row">
           <div><span class="lbl">Set clock (m:ss)</span><input type="text" id="clockSet" inputmode="numeric" placeholder="15:00"></div>
           <button class="b" id="clockSetBtn">Set</button>
-          <button class="b" id="clockReset">Reset 15:00</button>
+          <button class="b" id="clockReset">Reset clock</button>
         </div>
         <div><span class="lbl">Period</span>
           <div class="btns" id="periodBtns" style="margin-top:6px"></div>
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="ddCard">
         <h2>Down &amp; distance</h2>
         <div><span class="lbl">Possession</span><div class="btns" id="possBtns" style="margin-top:6px"></div></div>
         <div><span class="lbl">Down</span><div class="btns" id="downBtns" style="margin-top:6px"></div></div>
@@ -458,7 +515,7 @@ a { color: var(--fsu-gold); }
           <button class="b" id="swapSides">Swap home / away sides</button>
           <button class="b" id="winBtn" type="button">Gators win screen</button>
         </div>
-        <p class="note" style="margin:0">The win screen takes over the display only when the game goes Final with Florida ahead. A Florida State win or a tie keeps the normal Final board. Preview it any time by adding <code>?preview=final</code> to the display link.</p>
+        <p class="note" style="margin:0">The win screen takes over the display only when the game goes Final with Florida ahead. A loss or a tie keeps the normal Final board. Preview it any time by adding <code>?preview=final</code> to the display link.</p>
         <div class="err" id="cpErr"></div>
       </div>
 
@@ -488,21 +545,40 @@ import { firebaseConfig } from "./firebase-config.js";
   let offset = 0;                       // server clock offset, keeps every screen's game clock in step
   const now = () => Date.now() + offset;
 
-  const TEAMS = {
-    uf:  { school: "Florida", mascot: "Gators", short: "UF", espn: "57", logo: "https://a.espncdn.com/i/teamlogos/ncaa/500/57.png", c1: "var(--uf-blue)", c2: "var(--uf-orange)" },
-    fsu: { school: "Florida State", mascot: "Seminoles", short: "FSU", espn: "52", logo: "https://a.espncdn.com/i/teamlogos/ncaa/500/52.png", c1: "var(--fsu-garnet)", c2: "var(--fsu-gold)" }
+  // Florida is always one side ("uf"); the other side ("opp") is whichever opponent the operator picks.
+  const UF_ID = "57";
+  const SPORTS = {
+    football: { label: "Football", path: "football/college-football", groups: "80", periods: 4, perMs: 15 * 60000, per: "Qtr", timeouts: 3 },
+    mbb: { label: "Men's Basketball", path: "basketball/mens-college-basketball", groups: "50", periods: 2, perMs: 20 * 60000, per: "Half", timeouts: 4 },
+    wbb: { label: "Women's Basketball", path: "basketball/womens-college-basketball", groups: "50", periods: 4, perMs: 10 * 60000, per: "Qtr", timeouts: 4 }
   };
-  const PERIODS = ["PRE", "1", "2", "HALF", "3", "4", "OT", "FINAL"];
-  const PERIOD_LABEL = { PRE: "Pregame", "1": "1st Qtr", "2": "2nd Qtr", HALF: "Halftime", "3": "3rd Qtr", "4": "4th Qtr", OT: "Overtime", FINAL: "Final" };
-  const QTR = 15 * 60 * 1000;
+  const FSU_OPP = { id: "52", school: "Florida State", mascot: "Seminoles", short: "FSU", logo: "https://a.espncdn.com/i/teamlogos/ncaa/500/52.png", c1: "#782f40", c2: "#ceb888" };
+  const TEAMS = {
+    uf:  { school: "Florida", mascot: "Gators", short: "UF", espn: UF_ID, logo: "https://a.espncdn.com/i/teamlogos/ncaa/500/57.png", c1: "var(--uf-blue)", c2: "var(--uf-orange)" },
+    opp: null
+  };
+  function oppTeam(o) { return { school: o.school, mascot: o.mascot, short: o.short, espn: o.id, logo: o.logo, c1: o.c1, c2: o.c2 }; }
+  TEAMS.opp = oppTeam(FSU_OPP);
+  const sportOf = (st) => SPORTS[st.sport] || SPORTS.football;
+  const isBB = (st) => st.sport === "mbb" || st.sport === "wbb";
+  const ALL_PERIODS = ["PRE", "1", "2", "HALF", "3", "4", "OT", "FINAL"];
+  function periodsFor(st) { return sportOf(st).periods === 2 ? ["PRE", "1", "HALF", "2", "OT", "FINAL"] : ALL_PERIODS; }
+  function periodLabel(st, p) {
+    const sp = sportOf(st);
+    if (/^[1-4]$/.test(p)) return ord(+p) + " " + sp.per;
+    return { PRE: "Pregame", HALF: "Halftime", OT: "Overtime", FINAL: "Final" }[p] || "";
+  }
+  const perMs = (st) => sportOf(st).perMs;
 
   function defaults() {
     return {
-      left: "uf", right: "fsu",
-      score: { uf: 0, fsu: 0 },
-      timeouts: { uf: 3, fsu: 3 },
+      mode: "auto",              // "auto" = follow the Gators' schedule, "pinned" = the game picked in the control panel
+      sport: "football", opp: Object.assign({}, FSU_OPP),
+      left: "uf", right: "opp",
+      score: { uf: 0, opp: 0 },
+      timeouts: { uf: 3, opp: 3 },
       period: "PRE",
-      clockMs: QTR, running: false, startedAt: 0,
+      clockMs: 15 * 60000, running: false, startedAt: 0,
       poss: "", down: 1, distance: "10", ballOn: "",
       flag: false,
       title: "Sunshine Showdown",
@@ -543,11 +619,24 @@ import { firebaseConfig } from "./firebase-config.js";
     const d = defaults();
     if (!raw || typeof raw !== "object") return d;
     const o = Object.assign(d, raw);
-    o.score = Object.assign({ uf: 0, fsu: 0 }, raw.score || {});
-    o.timeouts = Object.assign({ uf: 3, fsu: 3 }, raw.timeouts || {});
-    ["uf", "fsu"].forEach(k => { o.score[k] = Math.max(0, Number(o.score[k]) || 0); o.timeouts[k] = Math.min(3, Math.max(0, Number(o.timeouts[k]) || 0)); });
-    if (!TEAMS[o.left] || !TEAMS[o.right] || o.left === o.right) { o.left = "uf"; o.right = "fsu"; }
-    if (!PERIODS.includes(o.period)) o.period = "PRE";
+    // older boards stored the opponent as "fsu"
+    const mig = (k) => k === "fsu" ? "opp" : k;
+    const rs = raw.score || {}, rt = raw.timeouts || {};
+    o.score = { uf: rs.uf, opp: rs.opp != null ? rs.opp : rs.fsu };
+    o.timeouts = { uf: rt.uf != null ? rt.uf : 3, opp: rt.opp != null ? rt.opp : (rt.fsu != null ? rt.fsu : 3) };
+    o.left = mig(o.left); o.right = mig(o.right); o.poss = mig(o.poss);
+    if (!SPORTS[o.sport]) o.sport = "football";
+    o.mode = o.mode === "pinned" ? "pinned" : "auto";
+    const maxTO = SPORTS[o.sport].timeouts;
+    ["uf", "opp"].forEach(k => { o.score[k] = Math.max(0, Number(o.score[k]) || 0); o.timeouts[k] = Math.min(maxTO, Math.max(0, Number(o.timeouts[k]) || 0)); });
+    const op = Object.assign({}, FSU_OPP, raw.opp && typeof raw.opp === "object" ? raw.opp : {});
+    ["school", "mascot", "short"].forEach(k => { op[k] = String(op[k] || "").slice(0, 40); });
+    op.id = /^\d{1,8}$/.test(String(op.id)) ? String(op.id) : "";
+    if (!/^https:\/\//.test(String(op.logo))) op.logo = "";
+    ["c1", "c2"].forEach(k => { if (!/^#[0-9a-f]{6}$/i.test(String(op[k]))) op[k] = k === "c1" ? "#444a5a" : "#ffffff"; });
+    o.opp = op;
+    if (!["uf", "opp"].includes(o.left) || !["uf", "opp"].includes(o.right) || o.left === o.right) { o.left = "uf"; o.right = "opp"; }
+    if (!periodsFor(o).includes(o.period)) o.period = "PRE";
     o.clockMs = Number(o.clockMs) || 0; o.startedAt = Number(o.startedAt) || 0; o.running = !!o.running;
     o.down = Math.min(4, Math.max(1, Number(o.down) || 1));
     ["distance", "ballOn", "title", "sub", "banner", "poss"].forEach(k => { o[k] = String(o[k] ?? "").slice(0, 120); });
@@ -556,7 +645,7 @@ import { firebaseConfig } from "./firebase-config.js";
     o.winScreen = o.winScreen !== false;
     o.gameId = /^\d{6,12}$/.test(String(o.gameId)) ? String(o.gameId) : d.gameId;
     o.gameDate = /^\d{8}$/.test(String(o.gameDate)) ? String(o.gameDate) : d.gameDate;
-    if (o.poss && !TEAMS[o.poss]) o.poss = "";
+    if (o.poss && !["uf", "opp"].includes(o.poss)) o.poss = "";
     return o;
   }
 
@@ -610,7 +699,7 @@ import { firebaseConfig } from "./firebase-config.js";
     field.append(L.t, center, R.t);
 
     const rail = el("div", "rail");
-    const mkTO = (side) => { const w = el("div", "to " + side); const lab = el("label", "", "TIMEOUTS"); const p = el("div", "pips"); for (let i = 0; i < 3; i++) p.append(el("div", "pip")); w.append(lab, p); return { w, p }; };
+    const mkTO = (side) => { const w = el("div", "to " + side); const lab = el("label", "", "TIMEOUTS"); const p = el("div", "pips"); for (let i = 0; i < 4; i++) p.append(el("div", "pip")); w.append(lab, p); return { w, p }; };
     const TL = mkTO("left"), TR = mkTO("right");
     const banner = el("div", "banner");
     rail.append(TL.w, banner, TR.w);
@@ -619,7 +708,8 @@ import { firebaseConfig } from "./firebase-config.js";
     const HT = buildHalftime(); stage.append(HT.root);
     const FN = buildFinal(); stage.append(FN.root);
     const TD = buildTD(); stage.append(TD.root);
-    return { stage, evT, evS, pill, srcNote, wp, wpL, wpR, wpLi, wpRi, fb, ezL, ezR, los, ltg, ball, drive, rz, center, lastPlayShown: "", L, R, period, clock, dd, spot, flag, TL, TR, banner, HT, FN, TD, lastFlashAt: 0, shown: { uf: null, fsu: null } };
+    const HUB = buildHub(); stage.append(HUB.root);
+    return { stage, evT, evS, pill, srcNote, wp, wpL, wpR, wpLi, wpRi, fb, ezL, ezR, los, ltg, ball, drive, rz, center, lastPlayShown: "", L, R, period, clock, dd, spot, flag, TL, TR, banner, HT, FN, TD, HUB, lastFlashAt: 0, shown: { uf: null, opp: null } };
   }
 
   function paintStage(V, st) {
@@ -651,16 +741,20 @@ import { firebaseConfig } from "./firebase-config.js";
       if (V.shown[key] !== null && val > V.shown[key]) { P.score.classList.remove("bump"); void P.score.offsetWidth; P.score.classList.add("bump"); }
       V.shown[key] = val;
       P.score.textContent = String(val);
-      P.t.classList.toggle("has-ball", st.poss === key && !["PRE", "HALF", "FINAL"].includes(st.period));
-      [...TO.p.children].forEach((pip, i) => pip.classList.toggle("used", i >= st.timeouts[key]));
+      P.t.classList.toggle("has-ball", !isBB(st) && st.poss === key && !["PRE", "HALF", "FINAL"].includes(st.period));
+      const nTO = sportOf(st).timeouts;
+      [...TO.p.children].forEach((pip, i) => { pip.hidden = i >= nTO; pip.classList.toggle("used", i >= st.timeouts[key]); });
+      TO.w.style.visibility = st.noTimeouts ? "hidden" : "";
     });
 
-    // score flash
+    // score flash: football gets a banner for every score and the full takeover for a Gators touchdown;
+    // basketball scores too often for banners, so only a Gators three-pointer gets the takeover
     const ls = st.lastScore;
     if (ls && ls.at && ls.at !== V.lastFlashAt && now() - ls.at < 8000 && TEAMS[ls.team]) {
       V.lastFlashAt = ls.at;
-      const label = ls.pts >= 6 ? "Touchdown" : { 3: "Field Goal", 2: (ls.kind === "safety" ? "Safety" : "Two-Point"), 1: "Extra Point" }[ls.pts];
-      if (label && ls.team === "uf" && ls.pts >= 6) gatorTD(V, st);
+      const label = isBB(st) ? "" : ls.pts >= 6 ? "Touchdown" : { 3: "Field Goal", 2: (ls.kind === "safety" ? "Safety" : "Two-Point"), 1: "Extra Point" }[ls.pts];
+      if (isBB(st)) { if (ls.team === "uf" && ls.pts === 3) gatorTD(V, st); }
+      else if (label && ls.team === "uf" && ls.pts >= 6) gatorTD(V, st);
       else if (label) {
         const P = ls.team === lk ? V.L : V.R;
         P.flash.textContent = label + " " + TEAMS[ls.team].mascot;
@@ -668,7 +762,7 @@ import { firebaseConfig } from "./firebase-config.js";
       }
     } else if (ls && ls.at && V.lastFlashAt === 0) { V.lastFlashAt = ls.at; }
 
-    V.period.textContent = st.periodLabel || PERIOD_LABEL[st.period];
+    V.period.textContent = st.periodLabel || periodLabel(st, st.period);
     const showDD = st.poss && !["PRE", "HALF", "FINAL"].includes(st.period);
     if (st.ddText !== undefined) {
       V.dd.textContent = showDD ? st.ddText : "";
@@ -719,10 +813,11 @@ import { firebaseConfig } from "./firebase-config.js";
     paintClock(V, st);
     paintHalftime(V, st);
     paintFinal(V, st);
+    paintHub(V, st);
   }
   function paintClock(V, st) {
     const ms = remaining(st);
-    V.clock.textContent = (st.period === "FINAL" || st.period === "HALF" || st.period === "PRE") && !st.running && ms === QTR ? "15:00" : fmt(ms);
+    V.clock.textContent = fmt(ms);
     if (st.period === "FINAL") V.clock.textContent = "0:00";
     if (st.clockSec != null) {
       let sec = st.clockSec;
@@ -734,6 +829,7 @@ import { firebaseConfig } from "./firebase-config.js";
   }
   const varCache = {};
   function getVar(v) {
+    if (!/^var\(/.test(v)) return v;   // opponent colors are plain hex
     if (varCache[v]) return varCache[v];
     const name = v.slice(4, -1);
     return (varCache[v] = getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#333");
@@ -744,7 +840,19 @@ import { firebaseConfig } from "./firebase-config.js";
     ["totalYards", "Total yards"], ["netPassingYards", "Passing yards"], ["rushingYards", "Rushing yards"],
     ["firstDowns", "First downs"], ["thirdDownEff", "3rd down"], ["turnovers", "Turnovers", true], ["possessionTime", "Possession"]
   ];
-  const HT_LEAD = [["passingYards", "PASS"], ["rushingYards", "RUSH"], ["receivingYards", "REC"]];
+  const HT_LEAD_FB = [["passingYards", "PASS"], ["rushingYards", "RUSH"], ["receivingYards", "REC"]];
+  const BB_STATS = [
+    ["fieldGoalsMade-fieldGoalsAttempted", "Field goals"], ["fieldGoalPct", "FG %"], ["threePointFieldGoalsMade-threePointFieldGoalsAttempted", "3-pointers"],
+    ["freeThrowsMade-freeThrowsAttempted", "Free throws"], ["totalRebounds", "Rebounds"], ["assists", "Assists"], ["turnovers", "Turnovers", true]
+  ];
+  const BB_LEAD = [["points", "PTS"], ["rebounds", "REB"], ["assists", "AST"]];
+  const leadCats = (st) => isBB(st) ? BB_LEAD : HT_LEAD_FB;
+  const statText = (key, v) => String(v).replace("-", "/") + (/Pct$/.test(key) ? "%" : "");
+  function leaderRow(x, lab) {
+    const row = el("div", "ht-ld"); const k = el("div", "k", lab); const box = el("div");
+    box.append(el("div", "n", x.name), el("div", "v", /^\d+$/.test(x.line) ? x.line + " " + lab : x.line)); row.append(k, box);
+    return row;
+  }
   function buildHalftime() {
     const root = el("div", "ht"); root.hidden = true;
     const head = el("div", "ht-head");
@@ -776,6 +884,7 @@ import { firebaseConfig } from "./firebase-config.js";
     v = String(v == null ? "" : v);
     if (key === "possessionTime") { const m = /^(\d+):(\d{2})$/.exec(v); return m ? (+m[1]) * 60 + (+m[2]) : 0; }
     if (key === "thirdDownEff") { const m = /^(\d+)-(\d+)$/.exec(v); return m && +m[2] ? (+m[1]) / (+m[2]) : 0; }
+    if (/Made-/.test(key)) return parseFloat(v) || 0;   // basketball "made-attempted": compare makes
     return parseFloat(v) || 0;
   }
   function paintHalftime(V, st) {
@@ -796,37 +905,34 @@ import { firebaseConfig } from "./firebase-config.js";
       P.score.textContent = String(st.score[key]);
       P.t.classList.toggle("lead", st.score[key] > st.score[other]);
       const ld = ht && ht.leaders && ht.leaders[key];
-      const sig = JSON.stringify(ld || null);
+      const sig = JSON.stringify([ld || null, st.sport]);
       if (P.leaders.dataset.sig !== sig) {
         P.leaders.dataset.sig = sig; P.leaders.innerHTML = "";
-        HT_LEAD.forEach(([cat, lab]) => {
-          const x = ld && ld[cat]; if (!x) return;
-          const row = el("div", "ht-ld"); const k = el("div", "k", lab); const box = el("div");
-          box.append(el("div", "n", x.name), el("div", "v", x.line)); row.append(k, box); P.leaders.append(row);
-        });
+        leadCats(st).forEach(([cat, lab]) => { const x = ld && ld[cat]; if (x) P.leaders.append(leaderRow(x, lab)); });
       }
     });
-    // quarter-by-quarter
+    // period-by-period for the first half
     const ll = st.lines && st.lines[lk], rl = st.lines && st.lines[rk];
-    const lsig = JSON.stringify([ll, rl]);
+    const lsig = JSON.stringify([ll, rl, st.sport]);
+    const sp = sportOf(st);
     if (H.lines.dataset.sig !== lsig) {
       H.lines.dataset.sig = lsig; H.lines.innerHTML = "";
-      if (ll && rl) for (let i = 0; i < Math.min(2, ll.length, rl.length); i++) {
-        const q = el("div", "ht-q"); q.append(el("div", "ql", ord(i + 1) + " QTR"), el("span", "qs", String(ll[i])), el("span", "qd", "–"), el("span", "qs", String(rl[i])));
+      if (ll && rl) for (let i = 0; i < Math.min(sp.periods / 2, ll.length, rl.length); i++) {
+        const q = el("div", "ht-q"); q.append(el("div", "ql", ord(i + 1) + " " + sp.per.toUpperCase()), el("span", "qs", String(ll[i])), el("span", "qd", "–"), el("span", "qs", String(rl[i])));
         H.lines.append(q);
       }
     }
     // team stat comparison
     const sl = ht && ht.stats && ht.stats[lk], sr = ht && ht.stats && ht.stats[rk];
-    const ssig = JSON.stringify([sl, sr, lk]);
+    const ssig = JSON.stringify([sl, sr, lk, st.sport]);
     H.empty.hidden = !!(sl && sr);
     if (H.stats.dataset.sig !== ssig) {
       H.stats.dataset.sig = ssig; H.stats.innerHTML = "";
-      if (sl && sr) HT_STATS.forEach(([key, lab, lowWins], i) => {
+      if (sl && sr) (isBB(st) ? BB_STATS : HT_STATS).forEach(([key, lab, lowWins], i) => {
         if (sl[key] == null || sr[key] == null) return;
         const a = htNum(key, sl[key]), b = htNum(key, sr[key]);
         const row = el("div", "ht-row"); row.style.animationDelay = (0.25 + i * 0.07) + "s";
-        const lv = el("div", "lv", String(sl[key]).replace("-", "/")), rv = el("div", "rv", String(sr[key]).replace("-", "/"));
+        const lv = el("div", "lv", statText(key, sl[key])), rv = el("div", "rv", statText(key, sr[key]));
         if (a !== b) ((lowWins ? a < b : a > b) ? lv : rv).classList.add("win");
         const mid = el("div", "mid"); const bar = el("div", "bar"); const li = el("i"), ri = el("i");
         const tot = a + b; const pa = tot > 0 ? a / tot * 100 : 50;
@@ -875,6 +981,79 @@ import { firebaseConfig } from "./firebase-config.js";
     return { root, kicker, title, L, R, line, stats, empty, ev, sub, cv, fx: null, entered: "" };
   }
 
+  // ---------- between-games slide ----------
+  function buildHub() {
+    const root = el("div", "hub"); root.hidden = true;
+    const head = el("div", "hub-head");
+    const logo = el("img"); logo.alt = ""; logo.src = TEAMS.uf.logo; logo.addEventListener("error", () => { logo.hidden = true; });
+    const tw = el("div"); tw.append(el("div", "hub-kicker", "Gator Nation"), el("div", "hub-title", "Florida Gators"));
+    head.append(logo, tw);
+    const body = el("div", "hub-body");
+    const cols = {};
+    Object.keys(SPORTS).forEach(k => { const c = el("div", "hub-col"); body.append(c); cols[k] = c; });
+    const foot = el("div", "hub-foot"); const upd = el("span"); foot.append(el("b", "", "Go Gators!"), upd);
+    root.append(head, body, foot);
+    return { root, cols, upd, sig: "" };
+  }
+  function dayLabel(d) {
+    const t = new Date(), a = new Date(d.getFullYear(), d.getMonth(), d.getDate()), b = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+    const n = Math.round((a - b) / 86400000);
+    return n === 0 ? "Today" : n === 1 ? "Tomorrow" : n === -1 ? "Yesterday" : d.toLocaleDateString([], { weekday: "short" });
+  }
+  function hubRow(g, upcoming) {
+    const row = el("div", "hub-row");
+    let first;
+    if (upcoming) {
+      first = el("div", "hub-date"); first.append(el("small", "", dayLabel(g.date)), el("span", "", g.date.toLocaleDateString([], { month: "short", day: "numeric" })));
+      if (dayLabel(g.date) === "Today") row.classList.add("today");
+    } else {
+      const u = +g.us, t = +g.them;
+      first = el("div", "hub-wl " + (u > t ? "w" : u < t ? "l" : ""), u > t ? "W" : u < t ? "L" : "T");
+    }
+    const logo = el("img"); logo.alt = ""; logo.loading = "lazy"; logo.src = g.logo; logo.addEventListener("error", () => { logo.style.visibility = "hidden"; });
+    const opp = el("div", "hub-opp"); const nm = el("div");
+    nm.append(el("i", "", g.home || g.neutral ? "vs" : "at"), document.createTextNode((g.oppRank ? "#" + g.oppRank + " " : "") + g.school));
+    opp.append(nm);
+    if (upcoming) {
+      const time = g.timeTBD ? "Time TBA" : g.date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      opp.append(el("small", "", [time, g.tv].filter(Boolean).join(" · ")));
+      row.append(first, logo, opp, el("span"));
+    } else {
+      opp.append(el("small", "", g.date.toLocaleDateString([], { month: "short", day: "numeric" }) + (g.note ? " · " + g.note : "")));
+      row.append(first, logo, opp, el("div", "hub-score", g.us + "–" + g.them));
+    }
+    return row;
+  }
+  function paintHub(V, st) {
+    const H = V.HUB, on = !!st.hub;
+    H.root.hidden = !on;
+    if (!on) { H.sig = ""; return; }
+    const t = Date.now();
+    // repaint when the data changes, and every few minutes so "Today"/"Tomorrow" stay right
+    const sig = allAt + "|" + Math.floor(t / 300000);
+    if (H.sig === sig) return;
+    H.sig = sig;
+    Object.keys(SPORTS).forEach(k => {
+      const col = H.cols[k], d = ALL[k] || { games: [], team: null }, games = d.games || [];
+      col.innerHTML = "";
+      const upcoming = games.filter(g => g.state !== "post" && t - g.date < STALE_PRE).slice(0, 3);
+      const recent = games.filter(g => g.state === "post").slice(-3).reverse();
+      // ranking: from Florida's next game if ESPN has it, otherwise the latest one played
+      const rankFrom = upcoming[0] && upcoming[0].ufRank ? upcoming[0] : recent[0];
+      const head = el("div", "hub-sport");
+      head.append(el("h3", "", SPORTS[k].label), el("span", "hub-rank", rankFrom && rankFrom.ufRank ? "#" + rankFrom.ufRank : ""));
+      const rec = el("div", "hub-rec");
+      if (d.team && d.team.recordSummary) { rec.append(el("b", "", d.team.recordSummary)); if (d.team.standingSummary) rec.append(document.createTextNode("  ·  " + d.team.standingSummary)); }
+      col.append(head, rec, el("div", "hub-lab", "Up next"));
+      if (upcoming.length) upcoming.forEach(g => col.append(hubRow(g, true)));
+      else col.append(el("div", "hub-none", recent.length ? "No more games scheduled yet" : "Schedule not posted yet"));
+      col.append(el("div", "hub-lab", "Recent results"));
+      if (recent.length) recent.forEach(g => col.append(hubRow(g, false)));
+      else col.append(el("div", "hub-none", "No games played yet"));
+    });
+    H.upd.textContent = allAt ? "Schedules, scores & AP rankings from ESPN · updated " + new Date(allAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "Loading schedules…";
+  }
+
   // count a score up from 0 when the win screen first appears
   // ---------- Gators touchdown takeover ----------
   const TD_MS = 6500;
@@ -887,16 +1066,20 @@ import { firebaseConfig } from "./firebase-config.js";
     const score = el("div", "tdx-score", "");
     const cv = el("canvas", "fx"); cv.width = 1920; cv.height = 1080;
     root.append(logo, title, team, score, cv);
-    return { root, score, fx: Celebration(cv, root), timer: 0 };
+    return { root, title, score, fx: Celebration(cv, root), timer: 0 };
   }
+  // football: "Touchdown" for 6.5s; basketball: "Three!" for a shorter 4.5s so the board comes back quickly
+  const BB_TD_MS = 4500;
   function gatorTD(V, st) {
-    const X = V.TD;
-    X.score.textContent = "UF " + st.score.uf + "  ·  " + st.score.fsu + " FSU";
+    const X = V.TD, bb = isBB(st), ms = bb ? BB_TD_MS : TD_MS;
+    X.title.textContent = bb ? "Three!" : "Touchdown";
+    X.score.textContent = "UF " + st.score.uf + "  ·  " + st.score.opp + " " + TEAMS.opp.short;
     clearTimeout(X.timer);
     X.root.hidden = false;
+    X.root.style.animationDuration = ms + "ms";
     X.root.classList.remove("on"); void X.root.offsetWidth; X.root.classList.add("on");
     X.fx.start(["#fa4616", "#ffffff", "#ff8a3d", "#2f5bff"], 960);
-    X.timer = setTimeout(() => { X.root.hidden = true; X.root.classList.remove("on"); X.fx.stop(); }, TD_MS);
+    X.timer = setTimeout(() => { X.root.hidden = true; X.root.classList.remove("on"); X.fx.stop(); }, ms);
   }
 
   function countUp(node, to, ms) {
@@ -969,7 +1152,7 @@ import { firebaseConfig } from "./firebase-config.js";
 
   function paintFinal(V, st) {
     // only a Florida win gets the celebration; any other result leaves the normal Final board up
-    const F = V.FN, on = st.period === "FINAL" && st.winScreen !== false && st.score.uf > st.score.fsu;
+    const F = V.FN, on = st.period === "FINAL" && st.winScreen !== false && st.score.uf > st.score.opp;
     F.root.hidden = !on;
     if (!on) { F.entered = ""; if (F.fx) F.fx.stop(); return; }
     const lk = st.left, rk = st.right, lt = TEAMS[lk], rt = TEAMS[rk];
@@ -998,27 +1181,23 @@ import { firebaseConfig } from "./firebase-config.js";
       if (fresh) countUp(P.score, st.score[key], 1800); else if (P.score.dataset.target !== String(st.score[key])) P.score.textContent = String(st.score[key]);
       const full = st.ht && st.ht.forPeriod === "FINAL" ? st.ht : null;
       const ld = full && full.leaders && full.leaders[key];
-      const lsig = JSON.stringify(ld || null);
+      const lsig = JSON.stringify([ld || null, st.sport]);
       if (P.leaders.dataset.sig !== lsig) {
         P.leaders.dataset.sig = lsig; P.leaders.innerHTML = "";
-        HT_LEAD.forEach(([cat, lab]) => {
-          const x = ld && ld[cat]; if (!x) return;
-          const row = el("div", "ht-ld"); const k = el("div", "k", lab); const box = el("div");
-          box.append(el("div", "n", x.name), el("div", "v", x.line)); row.append(k, box); P.leaders.append(row);
-        });
+        leadCats(st).forEach(([cat, lab]) => { const x = ld && ld[cat]; if (x) P.leaders.append(leaderRow(x, lab)); });
       }
     });
 
-    // line score: every quarter plus OT, then total
+    // line score: every quarter/half plus OT, then total
     const ll = st.lines && st.lines[lk], rl = st.lines && st.lines[rk];
-    const linesig = JSON.stringify([ll, rl, lk, ls, rs]);
+    const linesig = JSON.stringify([ll, rl, lk, ls, rs, st.sport]);
     if (F.line.dataset.sig !== linesig) {
       F.line.dataset.sig = linesig; F.line.innerHTML = "";
-      const n = ll && rl ? Math.max(ll.length, rl.length) : 0;
+      const n = ll && rl ? Math.max(ll.length, rl.length) : 0, reg = sportOf(st).periods;
       F.line.hidden = !n;
       if (n) {
         const hr = el("tr"); hr.append(el("th", "", ""));
-        for (let i = 0; i < n; i++) hr.append(el("th", "", i < 4 ? String(i + 1) : (n > 5 ? i - 3 + "OT" : "OT")));
+        for (let i = 0; i < n; i++) hr.append(el("th", "", i < reg ? String(i + 1) : (n > reg + 1 ? i - reg + 1 + "OT" : "OT")));
         hr.append(el("th", "", "T")); F.line.append(hr);
         [[lk, ll, ls], [rk, rl, rs]].forEach(([k, arr, tot]) => {
           const tr = el("tr", k === winKey ? "win" : ""); tr.style.setProperty("--c2", TEAMS[k].c2);
@@ -1032,19 +1211,19 @@ import { firebaseConfig } from "./firebase-config.js";
     // full-game team stats
     const full = st.ht && st.ht.forPeriod === "FINAL" ? st.ht : null;
     const sl = full && full.stats && full.stats[lk], sr = full && full.stats && full.stats[rk];
-    const ssig = JSON.stringify([sl, sr, lk]);
+    const ssig = JSON.stringify([sl, sr, lk, st.sport]);
     const hasStats = !!(sl && sr);
     F.empty.hidden = hasStats || !F.line.hidden;
     if (!hasStats && F.line.hidden) {
-      F.empty.innerHTML = ""; F.empty.append(el("b", "", W ? W.school : "What a game"), document.createTextNode(W ? "takes the Showdown" : "All square at the final whistle"));
+      F.empty.innerHTML = ""; F.empty.append(el("b", "", W ? W.school : "What a game"), document.createTextNode(W ? "takes the win" : "All square at the final whistle"));
     }
     if (F.stats.dataset.sig !== ssig) {
       F.stats.dataset.sig = ssig; F.stats.innerHTML = "";
-      if (hasStats) FN_STATS.forEach(([key, lab, lowWins], i) => {
+      if (hasStats) (isBB(st) ? BB_STATS : FN_STATS).forEach(([key, lab, lowWins], i) => {
         if (sl[key] == null || sr[key] == null) return;
         const a = htNum(key, sl[key]), b = htNum(key, sr[key]);
         const row = el("div", "ht-row"); row.style.animationDelay = (0.7 + i * 0.12) + "s";
-        const lv = el("div", "lv", String(sl[key]).replace("-", "/")), rv = el("div", "rv", String(sr[key]).replace("-", "/"));
+        const lv = el("div", "lv", statText(key, sl[key])), rv = el("div", "rv", statText(key, sr[key]));
         if (a !== b) ((lowWins ? a < b : a > b) ? lv : rv).classList.add("win");
         const mid = el("div", "mid"); const bar = el("div", "bar"); const li = el("i"), ri = el("i");
         const tot = a + b; const pa = tot > 0 ? a / tot * 100 : 50;
@@ -1085,15 +1264,27 @@ import { firebaseConfig } from "./firebase-config.js";
   function previewFinal(v) {
     return Object.assign(v, {
       period: "FINAL", periodLabel: "", running: false, isLive: false, winScreen: true,
-      score: { uf: 31, fsu: 24 }, records: { uf: "9-3", fsu: "9-3" }, ranks: { uf: 14 },
-      lines: { uf: [0, 14, 7, 10], fsu: [7, 3, 7, 7] },
+      records: { uf: "9-3", opp: "9-3" }, ranks: { uf: 14 }
+    }, isBB(v) ? {
+      score: { uf: 82, opp: 74 },
+      lines: v.sport === "wbb" ? { uf: [20, 18, 22, 22], opp: [17, 21, 16, 20] } : { uf: [38, 44], opp: [35, 39] },
+      ht: { forPeriod: "FINAL",
+        stats: {
+          uf: { "fieldGoalsMade-fieldGoalsAttempted": "30-61", fieldGoalPct: "49", "threePointFieldGoalsMade-threePointFieldGoalsAttempted": "11-26", "freeThrowsMade-freeThrowsAttempted": "11-15", totalRebounds: "41", assists: "18", turnovers: "9" },
+          opp: { "fieldGoalsMade-fieldGoalsAttempted": "27-63", fieldGoalPct: "43", "threePointFieldGoalsMade-threePointFieldGoalsAttempted": "7-22", "freeThrowsMade-freeThrowsAttempted": "13-18", totalRebounds: "35", assists: "13", turnovers: "12" } },
+        leaders: {
+          uf: { points: { name: "Sample G", line: "24" }, rebounds: { name: "Sample F", line: "12" }, assists: { name: "Sample G", line: "7" } },
+          opp: { points: { name: "Sample G", line: "19" }, rebounds: { name: "Sample C", line: "9" }, assists: { name: "Sample G", line: "5" } } } }
+    } : {
+      score: { uf: 31, opp: 24 },
+      lines: { uf: [0, 14, 7, 10], opp: [7, 3, 7, 7] },
       ht: { forPeriod: "FINAL",
         stats: {
           uf: { totalYards: "445", netPassingYards: "268", rushingYards: "177", firstDowns: "24", thirdDownEff: "7-12", turnovers: "0", possessionTime: "31:19" },
-          fsu: { totalYards: "388", netPassingYards: "251", rushingYards: "137", firstDowns: "21", thirdDownEff: "5-13", turnovers: "2", possessionTime: "28:41" } },
+          opp: { totalYards: "388", netPassingYards: "251", rushingYards: "137", firstDowns: "21", thirdDownEff: "5-13", turnovers: "2", possessionTime: "28:41" } },
         leaders: {
           uf: { passingYards: { name: "Sample QB", line: "19/28, 268 YDS, 3 TD" }, rushingYards: { name: "Sample RB", line: "22 CAR, 121 YDS, 1 TD" }, receivingYards: { name: "Sample WR", line: "7 REC, 118 YDS, 2 TD" } },
-          fsu: { passingYards: { name: "Sample QB", line: "21/33, 251 YDS, 2 TD, 1 INT" }, rushingYards: { name: "Sample RB", line: "18 CAR, 96 YDS" }, receivingYards: { name: "Sample WR", line: "6 REC, 104 YDS, 1 TD" } } } }
+          opp: { passingYards: { name: "Sample QB", line: "21/33, 251 YDS, 2 TD, 1 INT" }, rushingYards: { name: "Sample RB", line: "18 CAR, 96 YDS" }, receivingYards: { name: "Sample WR", line: "6 REC, 104 YDS, 1 TD" } } } }
     });
   }
 
@@ -1144,7 +1335,9 @@ import { firebaseConfig } from "./firebase-config.js";
       const r1 = el("div", "row1"); const nm = el("div", "nm", t.school + " " + t.mascot); const sc = el("div", "sc", "0");
       r1.append(nm, sc);
       const b1 = el("div", "btns");
-      [["Touchdown +6", 6], ["Field goal +3", 3], ["PAT +1", 1], ["2-pt +2", 2], ["Safety +2", 2, "safety"]].forEach(([lab, pts, kind]) => {
+      const scoreBtns = isBB(S) ? [["3-pointer +3", 3], ["Basket +2", 2], ["Free throw +1", 1]]
+        : [["Touchdown +6", 6], ["Field goal +3", 3], ["PAT +1", 1], ["2-pt +2", 2], ["Safety +2", 2, "safety"]];
+      scoreBtns.forEach(([lab, pts, kind]) => {
         const b = el("button", "b big pri", lab); b.style.setProperty("--c1", t.c1);
         b.addEventListener("click", () => mutate(s => { s.score[key] += pts; s.lastScore = { team: key, pts, kind: kind || "", at: now() }; }));
         b1.append(b);
@@ -1153,7 +1346,7 @@ import { firebaseConfig } from "./firebase-config.js";
       const minus = el("button", "b", "−1 point"); minus.addEventListener("click", () => mutate(s => { s.score[key] = Math.max(0, s.score[key] - 1); }));
       const plus = el("button", "b", "+1 point"); plus.addEventListener("click", () => mutate(s => { s.score[key] += 1; }));
       const toUse = el("button", "b", "Use timeout"); toUse.addEventListener("click", () => mutate(s => { s.timeouts[key] = Math.max(0, s.timeouts[key] - 1); if (s.running) stopClock(s); }));
-      const toAdd = el("button", "b", "Restore timeout"); toAdd.addEventListener("click", () => mutate(s => { s.timeouts[key] = Math.min(3, s.timeouts[key] + 1); }));
+      const toAdd = el("button", "b", "Restore timeout"); toAdd.addEventListener("click", () => mutate(s => { s.timeouts[key] = Math.min(sportOf(s).timeouts, s.timeouts[key] + 1); }));
       const toLbl = el("span", "note", "");
       b2.append(minus, plus, toUse, toAdd, toLbl);
       c.append(r1, b1, b2);
@@ -1162,8 +1355,179 @@ import { firebaseConfig } from "./firebase-config.js";
     });
   }
 
+  // ---------- game picker: Florida's ESPN schedule for the chosen sport ----------
+  const ESPN = "https://site.api.espn.com/apis/site/v2/sports/";
+  let schedSport = "", SCHED = [];
+  function etDate(d) {   // ESPN's scoreboard groups games by US Eastern date
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(d).replace(/-/g, "");
+  }
+  function schedGame(e) {
+    const c = e.competitions && e.competitions[0]; if (!c || !c.competitors) return null;
+    const me = c.competitors.find(t => String(t.team && t.team.id) === UF_ID);
+    const them = c.competitors.find(t => String(t.team && t.team.id) !== UF_ID);
+    if (!me || !them) return null;
+    const t = them.team, st = (c.status && c.status.type) || {};
+    const sc = (x) => x.score == null ? "" : String(x.score.displayValue != null ? x.score.displayValue : x.score);
+    return {
+      id: String(e.id), date: new Date(e.date), state: st.state || "pre", timeTBD: c.timeValid === false,
+      home: me.homeAway === "home", neutral: !!c.neutralSite, oppId: String(t.id),
+      school: t.location || t.displayName || "Opponent", mascot: String(t.displayName || "").replace(t.location || "", "").trim(),
+      short: t.abbreviation || "", logo: (t.logos && t.logos[0] && t.logos[0].href) || ("https://a.espncdn.com/i/teamlogos/ncaa/500/" + t.id + ".png"),
+      note: (c.notes && c.notes[0] && c.notes[0].headline) || "", venue: (c.venue && c.venue.fullName) || "",
+      us: sc(me), them: sc(them),
+      tv: (c.broadcasts && c.broadcasts[0] && c.broadcasts[0].media && c.broadcasts[0].media.shortName) || "",
+      ufRank: rank25(me), oppRank: rank25(them)
+    };
+  }
+  function rank25(x) { const r = Number(x && x.curatedRank && x.curatedRank.current); return r >= 1 && r <= 25 ? r : 0; }   // ESPN uses 99 for unranked
+  // one sport's schedule: regular season + postseason (bowls, SEC and NCAA tournaments)
+  async function fetchSchedule(sport) {
+    const sp = SPORTS[sport];
+    const get = (u) => fetch(u, { cache: "no-store" }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    const res = await Promise.all([2, 3].map(t => get(ESPN + sp.path + "/teams/" + UF_ID + "/schedule?seasontype=" + t)));
+    const seen = new Set(), games = [];
+    res.forEach(j => (j.events || []).forEach(e => { if (seen.has(String(e.id))) return; seen.add(String(e.id)); const g = schedGame(e); if (g) games.push(g); }));
+    games.sort((a, b) => a.date - b.date);
+    const team = (res.find(j => j.team) || {}).team || null;
+    return { team, games, ok: res.some(j => j.events) };
+  }
+  function gameLabel(g) {
+    const day = g.date.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+    const vs = (g.home || g.neutral ? "vs " : "at ") + g.school;
+    let tail;
+    if (g.state === "post") { const u = +g.us, t = +g.them; tail = (u > t ? "W " : u < t ? "L " : "T ") + g.us + "–" + g.them; }
+    else if (g.state === "in") tail = "LIVE NOW";
+    else tail = g.timeTBD ? "time TBA" : g.date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    return day + " · " + vs + " · " + tail;
+  }
+  async function loadSchedule() {
+    const sport = schedSport, sp = SPORTS[sport], sel = $("gameSel");
+    $("gameNote").textContent = "Loading Florida's " + sp.label.toLowerCase() + " schedule…";
+    sel.innerHTML = ""; SCHED = [];
+    const res = await fetchSchedule(sport);
+    if (sport !== schedSport) return;
+    SCHED = res.games;
+    if (!SCHED.length) { $("gameNote").textContent = "Couldn't load the schedule from ESPN. Try Refresh list."; return; }
+    SCHED.forEach(g => { const o = el("option", "", gameLabel(g)); o.value = g.id; sel.append(o); });
+    const cur = S.sport === sport && SCHED.find(g => g.id === S.gameId);
+    const next = SCHED.find(g => g.state === "in") || SCHED.find(g => g.state === "pre") || SCHED[SCHED.length - 1];
+    sel.value = (cur || next).id;
+    gameNote();
+  }
+  function gameNote() {
+    const g = SCHED.find(x => x.id === $("gameSel").value);
+    const on = g && S.mode === "pinned" && S.sport === schedSport && g.id === S.gameId;
+    $("gameNote").textContent = on ? "This game is on the board now." : "Pick a game and press Show this game. The board resets to 0–0 and switches to that game's live data.";
+  }
+  // keep the opponent's accent color readable on the dark board
+  function lum(hex) {
+    const n = parseInt(hex.slice(1), 16), ch = [n >> 16, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  }
+  function teamColors(color, alt) {
+    const ok = (h) => /^[0-9a-f]{6}$/i.test(String(h || ""));
+    const c1 = ok(color) ? "#" + color : "#444a5a";
+    let c2 = ok(alt) ? "#" + alt : "#ffffff";
+    if (lum(c2) < 0.12 || c2.toLowerCase() === c1.toLowerCase()) c2 = lum(c1) >= 0.12 ? c1 : "#ffffff";
+    return [c1, c2];
+  }
+  async function pickGame() {
+    const g = SCHED.find(x => x.id === $("gameSel").value); if (!g) return;
+    const sport = schedSport;
+    $("gamePick").disabled = true; $("gameNote").textContent = "Setting up " + g.school + "…";
+    let mascot = g.mascot, color = "", alt = "";
+    // ESPN's team endpoint blocks browser requests, but the scoreboard for that day carries both teams' colors
+    try {
+      const sp = SPORTS[sport];
+      const j = await fetch(ESPN + sp.path + "/scoreboard?dates=" + etDate(g.date) + "&groups=" + sp.groups + "&limit=400", { cache: "no-store" }).then(r => r.json());
+      const ev = (j.events || []).find(e => String(e.id) === g.id);
+      const c = ev && ev.competitions[0].competitors.find(x => String(x.team && x.team.id) === g.oppId);
+      if (c) { const t = c.team; mascot = t.name || mascot; color = t.color; alt = t.alternateColor; }
+    } catch (e) {}
+    const [c1, c2] = teamColors(color, alt);
+    $("gamePick").disabled = false;
+    LIVE = null; HTDATA = null; lastSummary = 0;
+    mutate(s => {
+      s.mode = "pinned"; s.sport = sport;
+      s.opp = { id: g.oppId, school: g.school, mascot: mascot || g.school, short: g.short || g.school.slice(0, 4).toUpperCase(), logo: g.logo, c1, c2 };
+      s.gameId = g.id; s.gameDate = etDate(g.date);
+      const d = freshGame(s); Object.keys(d).forEach(k => { s[k] = d[k]; });
+      s.title = g.note || (sport === "football" ? "Gator Football" : sport === "mbb" ? "Gator Basketball" : "Gator Women's Basketball");
+      s.sub = g.neutral ? "Florida vs " + g.school : g.home ? g.school + " at Florida" : "Florida at " + g.school;
+      s.banner = g.venue;
+    });
+    gameNote();
+    pollLive();
+  }
+
+  // ---------- automatic mode: every screen follows the Gators' three schedules on its own ----------
+  // live game (football first) > game starting within 90 min > a final until 6 AM the next morning > between-games slide
+  const PRE_WINDOW = 90 * 60000, MORNING_HOUR = 6, STALE_PRE = 4 * 3600000;
+  const ALL = {}; let allAt = 0, AUTO, colorCache = {};
+  const PREVIEW_HUB = /[?&]preview=hub\b/.test(location.search);
+  async function loadAll() {
+    const sports = Object.keys(SPORTS);
+    const res = await Promise.all(sports.map(fetchSchedule));
+    sports.forEach((k, i) => { if (res[i].ok || !ALL[k]) ALL[k] = res[i]; });
+    allAt = Date.now();
+    autoTick(); render();
+  }
+  function nextMorning(d) { const m = new Date(d); m.setHours(MORNING_HOUR, 0, 0, 0); if (m <= d) m.setDate(m.getDate() + 1); return m; }
+  function pickAuto() {
+    if (!allAt) return undefined;   // schedules not loaded yet
+    const t = Date.now(), list = [];
+    Object.keys(SPORTS).forEach(sp => ((ALL[sp] && ALL[sp].games) || []).forEach(g => list.push(Object.assign({ sport: sp }, g))));
+    // the board's own live feed is fresher than the schedule for the game it is showing
+    const state = (g) => LIVE && LIVE.gameId === g.id && LIVE.state ? LIVE.state : g.state;
+    const order = (a, b) => (a.sport === "football" ? 0 : 1) - (b.sport === "football" ? 0 : 1) || a.date - b.date;
+    const live = list.filter(g => state(g) === "in").sort(order);
+    if (live.length) return live[0];
+    const soon = list.filter(g => state(g) === "pre" && g.date - t < PRE_WINDOW && t - g.date < STALE_PRE).sort(order);
+    if (soon.length) return soon[0];
+    const finals = list.filter(g => state(g) === "post" && t < nextMorning(g.date));
+    if (finals.length) return finals.find(g => AUTO && g.id === AUTO.id) || finals.sort((a, b) => b.date - a.date)[0];
+    return null;   // between games
+  }
+  function autoTick() {
+    const before = AUTO ? AUTO.id : String(AUTO);
+    AUTO = pickAuto();
+    const after = AUTO ? AUTO.id : String(AUTO);
+    if (before !== after && S.mode === "auto") { LIVE = null; HTDATA = null; lastSummary = 0; render(); clearTimeout(liveTimer); liveTimer = setTimeout(pollLive, 50); }
+  }
+  // the game the board is showing right now
+  function CG() {
+    if (S.mode !== "auto" || AUTO === undefined) return S;
+    if (AUTO === null) return Object.assign({}, S, { hub: true, gameId: "", title: "Florida Gators", sub: "", banner: "" });
+    const g = AUTO, cc = colorCache[g.oppId] || [];
+    const [c1, c2] = teamColors(cc[0], cc[1]);
+    return {
+      sport: g.sport, gameId: g.id, gameDate: etDate(g.date),
+      opp: { id: g.oppId, school: g.school, mascot: cc[2] || g.mascot || g.school, short: g.short || g.school.slice(0, 4).toUpperCase(), logo: g.logo, c1, c2 },
+      title: g.note || (g.sport === "football" ? "Gator Football" : g.sport === "mbb" ? "Gator Basketball" : "Gator Women's Basketball"),
+      sub: g.neutral ? "Florida vs " + g.school : g.home ? g.school + " at Florida" : "Florida at " + g.school,
+      banner: g.venue
+    };
+  }
+  const src = () => S.mode === "auto" ? "auto" : S.source;
+  function autoNote() {
+    const rule = " Live games come first (football before basketball), a game goes up 90 minutes before it starts, and a final stays up until 6 AM the next morning.";
+    if (AUTO === undefined) return "Loading the Gators' schedules…" + rule;
+    if (AUTO === null) return "Showing now: the between-games slide (upcoming games, recent results and rankings)." + rule;
+    const st = LIVE && LIVE.gameId === AUTO.id ? LIVE.state : AUTO.state;
+    return "Showing now: " + SPORTS[AUTO.sport].label + " vs " + AUTO.school + " (" + (st === "in" ? "live" : st === "post" ? "final" : "pregame") + ")." + rule;
+  }
+
   function buildSourceControls() {
-    [...$("sourceBtns").children].forEach(b => b.addEventListener("click", () => mutate(s => { s.source = b.dataset.src; })));
+    [...$("modeBtns").children].forEach(b => b.addEventListener("click", () => {
+      LIVE = null; HTDATA = null; lastSummary = 0;
+      mutate(s => { s.mode = b.dataset.mode; });
+      gameNote(); clearTimeout(liveTimer); pollLive();
+    }));
+    [...$("sportBtns").children].forEach(b => b.addEventListener("click", () => { schedSport = b.dataset.sport; paintControl(); loadSchedule(); }));
+    $("gameReload").addEventListener("click", loadSchedule);
+    $("gameSel").addEventListener("change", gameNote);
+    $("gamePick").addEventListener("click", pickGame);
+    [...$("sourceBtns").children].forEach(b => b.addEventListener("click", () => mutate(s => { s.source = b.dataset.src; s.mode = "pinned"; })));
     [...$("bannerModeBtns").children].forEach(b => b.addEventListener("click", () => mutate(s => { s.bannerMode = b.dataset.bm; })));
     $("feedApply").addEventListener("click", () => {
       const id = $("gameId").value.trim(), dt = $("gameDate").value.trim();
@@ -1173,21 +1537,24 @@ import { firebaseConfig } from "./firebase-config.js";
       pollLive();
     });
   }
-  function buildStaticControls() {
-    const pb = $("periodBtns");
-    PERIODS.forEach(p => {
-      const b = el("button", "b", PERIOD_LABEL[p]); b.dataset.p = p;
+  function buildPeriodBtns() {
+    const pb = $("periodBtns"); pb.innerHTML = "";
+    periodsFor(S).forEach(p => {
+      const b = el("button", "b", periodLabel(S, p)); b.dataset.p = p;
       b.addEventListener("click", () => mutate(s => {
         const changed = s.period !== p;
         s.period = p;
-        if (changed && ["1", "2", "3", "4", "OT"].includes(p)) { s.running = false; s.clockMs = p === "OT" ? 0 : QTR; }
+        // OT: football has no game clock; basketball overtime is 5:00
+        if (changed && ["1", "2", "3", "4", "OT"].includes(p)) { s.running = false; s.clockMs = p === "OT" ? (isBB(s) ? 5 * 60000 : 0) : perMs(s); }
         if (p === "HALF" || p === "FINAL") { stopClock(s); s.flag = false; }
-        if (p === "3") { s.timeouts = { uf: 3, fsu: 3 }; }
+        if (p === "3" && !isBB(s)) { s.timeouts = { uf: 3, opp: 3 }; }
       }));
       pb.append(b);
     });
+  }
+  function buildStaticControls() {
     const ps = $("possBtns");
-    [["uf", "Florida"], ["fsu", "Florida State"], ["", "None"]].forEach(([k, lab]) => {
+    [["uf", "Florida"], ["opp", "Opponent"], ["", "None"]].forEach(([k, lab]) => {
       const b = el("button", "b", lab); b.dataset.k = k;
       b.addEventListener("click", () => mutate(s => { s.poss = k; }));
       ps.append(b);
@@ -1206,11 +1573,11 @@ import { firebaseConfig } from "./firebase-config.js";
       const m = /^(\d{1,2})(?::(\d{1,2}))?$/.exec($("clockSet").value.trim());
       if (!m) { showErr("Enter the clock as minutes:seconds, like 7:42."); return; }
       const ms = ((+m[1]) * 60 + (+(m[2] || 0))) * 1000;
-      if (ms > QTR) { showErr("A quarter is at most 15:00."); return; }
+      if (ms > perMs(S)) { showErr("A " + (sportOf(S).per === "Half" ? "half" : "quarter") + " is at most " + fmt(perMs(S)) + "."); return; }
       showErr("");
       mutate(s => { s.clockMs = ms; s.running = false; });
     });
-    $("clockReset").addEventListener("click", () => mutate(s => { s.clockMs = QTR; s.running = false; }));
+    $("clockReset").addEventListener("click", () => mutate(s => { s.clockMs = perMs(s); s.running = false; }));
     $("textApply").addEventListener("click", () => mutate(s => { s.title = $("eventTitle").value.slice(0, 60); s.sub = $("eventSub").value.slice(0, 80); s.banner = $("bannerText").value.slice(0, 120); }));
     $("swapSides").addEventListener("click", () => mutate(s => { const l = s.left; s.left = s.right; s.right = l; }));
     $("winBtn").addEventListener("click", () => mutate(s => { s.winScreen = !s.winScreen; }));
@@ -1218,17 +1585,39 @@ import { firebaseConfig } from "./firebase-config.js";
     $("confirmNo").addEventListener("click", () => { $("confirmReset").hidden = true; });
     $("confirmYes").addEventListener("click", () => {
       $("confirmReset").hidden = true;
-      mutate(s => { const d = defaults(); d.left = s.left; d.right = s.right; d.title = s.title; d.sub = s.sub; d.banner = s.banner; Object.keys(d).forEach(k => { s[k] = d[k]; }); });
+      mutate(s => { const d = freshGame(s); d.title = s.title; d.sub = s.sub; d.banner = s.banner; Object.keys(d).forEach(k => { s[k] = d[k]; }); });
     });
     $("openDisplay").addEventListener("click", (e) => { e.preventDefault(); location.hash = ""; route(); });
   }
   function stopClock(s) { if (s.running) { s.clockMs = remaining(s); s.running = false; } }
   function showErr(t) { $("cpErr").textContent = t; }
 
-  let lastLR = "";
+  // a clean 0–0 board for the same game, sport and opponent
+  function freshGame(s) {
+    const d = defaults();
+    ["sport", "opp", "left", "right", "source", "bannerMode", "winScreen", "gameId", "gameDate"].forEach(k => { d[k] = s[k]; });
+    d.clockMs = perMs(d); d.timeouts = { uf: sportOf(d).timeouts, opp: sportOf(d).timeouts };
+    return d;
+  }
+
+  let lastLR = "", lastSport = "";
   function paintControl() {
-    if (lastLR !== S.left + S.right) { lastLR = S.left + S.right; buildTeamCards(); }
-    ["uf", "fsu"].forEach(k => { if (cards[k]) { cards[k].sc.textContent = S.score[k]; cards[k].toLbl.textContent = S.timeouts[k] + " timeouts left"; } });
+    const sig = [S.left, S.right, S.sport, S.opp.id, S.opp.c1].join("|");
+    if (lastLR !== sig) { lastLR = sig; buildTeamCards(); }
+    if (lastSport !== S.sport) {
+      lastSport = S.sport; buildPeriodBtns();
+      if (!schedSport) { schedSport = S.sport; loadSchedule(); }
+    }
+    const bb = isBB(S);
+    $("ddCard").hidden = bb;
+    $("clockCardTitle").textContent = "Clock & " + (sportOf(S).per === "Half" ? "half" : "quarter");
+    $("tdPreviewBtn").textContent = "▶ Preview Gators " + (bb ? "three-pointer" : "touchdown");
+    [...$("possBtns").children].forEach(b => { if (b.dataset.k === "opp") b.textContent = TEAMS.opp.school; });
+    [...$("sportBtns").children].forEach(b => b.classList.toggle("on", b.dataset.sport === schedSport));
+    [...$("modeBtns").children].forEach(b => b.classList.toggle("on", b.dataset.mode === S.mode));
+    $("modeNote").textContent = S.mode === "auto" ? autoNote()
+      : "The board stays on the game you picked: " + S.opp.school + " (" + SPORTS[S.sport].label + "). Switch back to Automatic any time.";
+    ["uf", "opp"].forEach(k => { if (cards[k]) { cards[k].sc.textContent = S.score[k]; cards[k].toLbl.textContent = S.timeouts[k] + " timeouts left"; } });
     $("cpClock").textContent = fmt(remaining(S));
     const cb = $("clockBtn"); cb.textContent = S.running ? "Stop clock" : "Start clock"; cb.className = "b " + (S.running ? "halt" : "go");
     [...$("periodBtns").children].forEach(b => b.classList.toggle("on", b.dataset.p === S.period));
@@ -1239,19 +1628,19 @@ import { firebaseConfig } from "./firebase-config.js";
     syncInput("distance", S.distance); syncInput("ballOn", S.ballOn);
     syncInput("eventTitle", S.title); syncInput("eventSub", S.sub); syncInput("bannerText", S.banner);
     syncInput("gameId", S.gameId); syncInput("gameDate", S.gameDate);
-    [...$("sourceBtns").children].forEach(b => b.classList.toggle("on", b.dataset.src === S.source));
+    [...$("sourceBtns").children].forEach(b => b.classList.toggle("on", b.dataset.src === src()));
     [...$("bannerModeBtns").children].forEach(b => b.classList.toggle("on", b.dataset.bm === S.bannerMode));
-    $("sourceNote").textContent = S.source === "auto"
+    $("sourceNote").textContent = S.mode === "auto" ? "Automatic game mode always uses live game data. To run the controls yourself, choose \"I pick the game\" above first." : S.source === "auto"
       ? "Score, clock, quarter, possession, down, field position, win probability and timeouts come from the live game feed (ESPN), checked every 4 seconds. The clock ticks between updates. The score buttons below are ignored. Flag, banner and title still work."
       : "You control everything with the buttons below. Switch back to Automatic any time.";
-    document.body.classList.toggle("auto-src", S.source === "auto");
+    document.body.classList.toggle("auto-src", src() === "auto");
   }
   function syncInput(id, v) { const i = $(id); if (document.activeElement !== i) i.value = v; }
 
   // ---------- state flow ----------
   // ---------- live game data (ESPN public scoreboard feed) ----------
   let LIVE = null, liveErr = 0, liveTimer = null, lastFetchOk = 0;
-  const ESPN_SB = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard";
+  const sbUrl = () => ESPN + sportOf(CG()).path + "/scoreboard";
   // The signed-in operator polls ESPN and shares the result at board/espn; other screens just listen.
   // If that shared feed goes quiet (operator closed or hid the page), screens fall back to polling ESPN themselves.
   const FEED_STALE = 20000;
@@ -1259,16 +1648,17 @@ import { firebaseConfig } from "./firebase-config.js";
   const feedFresh = () => sharedAt > 0 && now() - sharedAt < FEED_STALE;
   function shareFeed() {
     if (!authed || !fdb || !LIVE) return;
-    dbSet(dbRef(fdb, "board/espn"), JSON.parse(JSON.stringify({ live: LIVE, ht: HTDATA, at: now(), gameId: S.gameId }))).catch(() => {});
+    dbSet(dbRef(fdb, "board/espn"), JSON.parse(JSON.stringify({ live: LIVE, ht: HTDATA, at: now(), gameId: CG().gameId }))).catch(() => {});
   }
   function restoreLive(L) {
     // Firebase drops empty objects, so put back the shapes the painters expect
-    L.score = Object.assign({ uf: 0, fsu: 0 }, L.score);
-    L.timeouts = Object.assign({ uf: 3, fsu: 3 }, L.timeouts);
+    L.score = Object.assign({ uf: 0, opp: 0 }, L.score);
+    L.timeouts = Object.assign({ uf: 3, opp: 3 }, L.timeouts);
     ["records", "ranks", "lines"].forEach(k => { L[k] = L[k] || {}; });
     return L;
   }
-  const keyForEspn = (id) => Object.keys(TEAMS).find(k => TEAMS[k].espn === String(id)) || "";
+  // in any Florida game, ESPN team 57 is us and the other team is the opponent
+  const keyForEspn = (id) => id == null || id === "" ? "" : String(id) === UF_ID ? "uf" : "opp";
 
   function cleanPlay(t) {
     return String(t || "")
@@ -1282,7 +1672,9 @@ import { firebaseConfig } from "./firebase-config.js";
     const c = ev.competitions[0];
     const st = c.status || {}; const type = st.type || {};
     const sit = c.situation || {};
-    const out = { score: { uf: 0, fsu: 0 }, timeouts: { uf: 3, fsu: 3 }, records: {}, ranks: {}, lines: {}, at: now() };
+    const nTO = sportOf(CG()).timeouts, reg = sportOf(CG()).periods;
+    const out = { score: { uf: 0, opp: 0 }, timeouts: { uf: nTO, opp: nTO }, records: {}, ranks: {}, lines: {}, at: now() };
+    out.noTimeouts = sit.homeTimeouts == null && sit.awayTimeouts == null;
     let home = "", away = "";
     c.competitors.forEach(t => {
       const k = keyForEspn(t.team && t.team.id); if (!k) return;
@@ -1293,16 +1685,17 @@ import { firebaseConfig } from "./firebase-config.js";
       const rank = Number(t.curatedRank && t.curatedRank.current);
       if (rank >= 1 && rank <= 25) out.ranks[k] = rank; // ESPN uses 99 for unranked
       if (t.homeAway === "home") home = k; else away = k;
+      if (k === "opp" && t.team) { out.oppColor = t.team.color; out.oppAlt = t.team.alternateColor; out.oppName = t.team.name; }
     });
     if (home && sit.homeTimeouts != null) out.timeouts[home] = Number(sit.homeTimeouts);
     if (away && sit.awayTimeouts != null) out.timeouts[away] = Number(sit.awayTimeouts);
-    out.state = type.state;
+    out.state = type.state; out.gameId = String(ev.id);
     const p = Number(st.period) || 0;
     if (type.state === "pre") out.period = "PRE";
     else if (type.state === "post") out.period = "FINAL";
     else if (type.name === "STATUS_HALFTIME") out.period = "HALF";
-    else out.period = p > 4 ? "OT" : String(Math.max(1, p));
-    out.periodLabel = type.name === "STATUS_END_PERIOD" ? "End of " + (ord(p) || "OT") : (type.state === "post" && p > 4 ? "Final / OT" : "");
+    else out.period = p > reg ? "OT" : String(Math.max(1, p));
+    out.periodLabel = type.name === "STATUS_END_PERIOD" ? "End of " + (p > reg ? "OT" : periodLabel(CG(), String(p))) : (type.state === "post" && p > reg ? "Final / OT" : "");
     out.clockText = type.state === "pre" ? (type.shortDetail || "").replace(/ - .*/, "") : (st.displayClock || "");
     if (type.state === "pre") {
       const d = new Date(ev.date);
@@ -1340,10 +1733,16 @@ import { firebaseConfig } from "./firebase-config.js";
   async function fetchSummary() {
     lastSummary = Date.now();
     try {
-      const r = await fetch(ESPN_SB.replace("/scoreboard", "/summary") + "?event=" + S.gameId + "&_=" + Math.floor(Date.now() / 15000), { cache: "no-store" });
+      const r = await fetch(sbUrl().replace("/scoreboard", "/summary") + "?event=" + CG().gameId + "&_=" + Math.floor(Date.now() / 8000), { cache: "no-store" });
       if (!r.ok) return;
       const j = await r.json();
       const out = { stats: {}, leaders: {}, forPeriod: LIVE ? LIVE.period : "" };
+      // basketball's scoreboard has no play-by-play, so take the last play and win probability from the summary
+      const plays = j.plays || [];
+      const lastPlay = plays[plays.length - 1];
+      if (lastPlay && lastPlay.text) out.play = String(lastPlay.text);
+      const wp = j.winprobability || [];
+      if (wp.length && wp[wp.length - 1].homeWinPercentage != null) out.winHome = Number(wp[wp.length - 1].homeWinPercentage);
       ((j.boxscore && j.boxscore.teams) || []).forEach(t => {
         const k = keyForEspn(t.team && t.team.id); if (!k) return;
         const m = {}; (t.statistics || []).forEach(x => { m[x.name] = x.displayValue; }); out.stats[k] = m;
@@ -1360,14 +1759,17 @@ import { firebaseConfig } from "./firebase-config.js";
 
   async function pollLive() {
     clearTimeout(liveTimer);
-    if (S.source !== "auto") { liveTimer = setTimeout(pollLive, 5000); return; }
+    if (src() !== "auto") { liveTimer = setTimeout(pollLive, 5000); return; }
+    const cg = CG();
+    if (LIVE && LIVE.gameId !== cg.gameId) { LIVE = null; HTDATA = null; lastSummary = 0; }   // the automatic pick moved to another game
+    if (cg.hub) { liveTimer = setTimeout(pollLive, 15000); return; }                        // between games: nothing to poll
     if (!authed && feedFresh()) { liveTimer = setTimeout(pollLive, 5000); return; }
     try {
-      const url = ESPN_SB + "?dates=" + S.gameDate + "&groups=80&limit=300&_=" + Math.floor(Date.now() / 2000);
+      const url = sbUrl() + "?dates=" + CG().gameDate + "&groups=" + sportOf(CG()).groups + "&limit=400&_=" + Math.floor(Date.now() / 2000);
       const r = await fetch(url, { cache: "no-store" });
       if (!r.ok) throw new Error("HTTP " + r.status);
       const j = await r.json();
-      const ev = (j.events || []).find(e => String(e.id) === S.gameId);
+      const ev = (j.events || []).find(e => String(e.id) === CG().gameId);
       if (!ev) throw new Error("game not found");
       const next = parseEvent(ev);
       // clock: remember when the feed clock last changed, and whether it ran between changes
@@ -1380,15 +1782,18 @@ import { firebaseConfig } from "./firebase-config.js";
         } else { next.clockAt = LIVE.clockAt; next.ticking = LIVE.ticking; }
       } else { next.clockAt = now(); next.ticking = false; }
       if (LIVE) {
-        ["uf", "fsu"].forEach(k => {
+        ["uf", "opp"].forEach(k => {
           const d = next.score[k] - LIVE.score[k];
           if (d > 0) next.lastScore = { team: k, pts: d, kind: /safety/i.test(next.playKind) ? "safety" : "", at: now() };
         });
         if (!next.lastScore && LIVE.lastScore) next.lastScore = LIVE.lastScore;
       }
       LIVE = next; liveErr = 0; lastFetchOk = Date.now();
+      if (next.oppColor) colorCache[CG().opp.id] = [next.oppColor, next.oppAlt, next.oppName];
       shareFeed();
+      autoTick();   // a game just ending can hand the board to another game still on
       if (next.period === "HALF" && Date.now() - lastSummary > 15000) fetchSummary();
+      else if (isBB(CG()) && next.state === "in" && Date.now() - lastSummary > 8000) fetchSummary();
       // final stats: fetch right away when the game ends (HTDATA still holds halftime numbers), then once a minute
       if (next.period === "FINAL" && (!HTDATA || HTDATA.forPeriod !== "FINAL" || Date.now() - lastSummary > 60000)) fetchSummary();
       render();
@@ -1400,7 +1805,7 @@ import { firebaseConfig } from "./firebase-config.js";
   }
 
   function liveNote() {
-    if (S.source !== "auto") return "";
+    if (src() !== "auto") return "";
     if (!LIVE) return liveErr ? "Live data unavailable" : "Loading live data…";
     const t = new Date(lastFetchOk).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
     return (liveErr ? "Live data delayed · last update " : "Live data · updated ") + t;
@@ -1408,9 +1813,14 @@ import { firebaseConfig } from "./firebase-config.js";
 
   // what the screen shows: control-panel state, with live game data laid over it in automatic mode
   function view() {
-    const v = Object.assign({}, S);
+    const g = CG();
+    const v = Object.assign({}, S, { sport: g.sport, opp: g.opp, gameId: g.gameId, gameDate: g.gameDate, title: g.title, sub: g.sub, banner: g.banner, hub: !!g.hub, source: src() });
     v.srcNote = liveNote();
-    if (S.source === "auto" && LIVE) {
+    if (S.mode === "auto" && !LIVE) {   // automatic game not loaded yet: start from a clean pregame board
+      const n = sportOf(g).timeouts;
+      Object.assign(v, { score: { uf: 0, opp: 0 }, timeouts: { uf: n, opp: n }, period: "PRE", running: false, clockMs: perMs(g), poss: "", lastScore: null, records: {}, ranks: {}, lines: {}, ht: null, flag: false });
+    }
+    if (src() === "auto" && LIVE) {
       Object.assign(v, {
         score: LIVE.score, timeouts: LIVE.timeouts, records: LIVE.records, ranks: LIVE.ranks, lines: LIVE.lines, ht: HTDATA,
         period: LIVE.period, periodLabel: LIVE.periodLabel, clockText: LIVE.clockText,
@@ -1421,13 +1831,20 @@ import { firebaseConfig } from "./firebase-config.js";
         homeKey: LIVE.homeKey, awayKey: LIVE.awayKey, yardLine: LIVE.yardLine, distanceNum: LIVE.distanceNum,
         isRedZone: LIVE.isRedZone, winHome: LIVE.winHome, driveText: LIVE.driveText
       });
+      v.noTimeouts = !!LIVE.noTimeouts;
+      if (isBB(CG()) && HTDATA) {
+        if (HTDATA.play && LIVE.state === "in") v.playText = HTDATA.play;
+        if (HTDATA.winHome != null && LIVE.state === "in") v.winHome = HTDATA.winHome;
+      }
       if (LIVE.sub) v.sub = LIVE.sub;
     }
     if (PREVIEW_FINAL) previewFinal(v);
+    if (PREVIEW_HUB) v.hub = true;
     return v;
   }
 
   function render() {
+    TEAMS.opp = oppTeam(CG().opp);
     const v = view();
     paintStage(mainV, v); paintStage(prevV, v);
     if (!$("control").hidden) paintControl();
@@ -1499,7 +1916,7 @@ import { firebaseConfig } from "./firebase-config.js";
 
     onValue(dbRef(fdb, "board/espn"), (snap) => {
       const d = snap.val();
-      if (!d || !d.live || authed || String(d.gameId) !== String(S.gameId)) return;
+      if (!d || !d.live || authed || String(d.gameId) !== String(CG().gameId) || CG().hub) return;
       sharedAt = Number(d.at) || 0;
       if (!feedFresh()) return;
       LIVE = restoreLive(d.live); HTDATA = d.ht || null; liveErr = 0; lastFetchOk = Date.now();
@@ -1540,7 +1957,7 @@ import { firebaseConfig } from "./firebase-config.js";
   setInterval(() => {
     { const v = view(); paintClock(mainV, v); paintClock(prevV, v); }
     if (!$("control").hidden) $("cpClock").textContent = fmt(remaining(S));
-    if (S.source === "manual" && S.running && remaining(S) <= 0 && !$("control").hidden && authed) mutate(s => { s.running = false; s.clockMs = 0; });
+    if (src() === "manual" && S.running && remaining(S) <= 0 && !$("control").hidden && authed) mutate(s => { s.running = false; s.clockMs = 0; });
   }, 100);
 
   // wake lock for TV / signage use
@@ -1554,6 +1971,11 @@ import { firebaseConfig } from "./firebase-config.js";
   route();
   connect();
   pollLive();
+  loadAll();
+  setInterval(loadAll, 2 * 60000);   // schedules + who is live; a few small requests every 2 minutes
+  setInterval(() => { autoTick(); }, 30000);   // time-based switches: pregame window, 6 AM cutoff
+  // reload once a day around 4 AM so a TV left on for weeks picks up updates and starts fresh
+  setInterval(() => { const d = new Date(); if (d.getHours() === 4 && d.getMinutes() < 2 && performance.now() > 3600000) location.reload(); }, 60000);
 })();
 </script>
 </body>
