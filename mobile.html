@@ -1130,13 +1130,13 @@ import { firebaseConfig } from "./firebase-config.js";
     const t = Date.now();
     // repaint when the data changes, and every few minutes so "Today"/"Tomorrow" stay right
     const sig = allAt + "|" + Math.floor(t / 300000);
-    if (H.sig === sig) return;
+    if (H.sig === sig) { if (document.body.classList.contains("portrait")) Object.values(H.cols).forEach(trimHubCol); return; }   // phone: re-check fit (fonts/logos can load late)
     H.sig = sig;
     Object.keys(SPORTS).forEach(k => {
       const col = H.cols[k], d = ALL[k] || { games: [], team: null }, games = d.games || [];
       col.innerHTML = "";
-      const upcoming = games.filter(g => g.state !== "post" && t - g.date < STALE_PRE).slice(0, document.body.classList.contains("portrait") ? 2 : 3);
-      const recent = games.filter(g => g.state === "post").slice(document.body.classList.contains("portrait") ? -2 : -3).reverse();
+      const upcoming = games.filter(g => g.state !== "post" && t - g.date < STALE_PRE).slice(0, 3);
+      const recent = games.filter(g => g.state === "post").slice(-3).reverse();
       // ranking: from Florida's next game if ESPN has it, otherwise the latest one played
       const rankFrom = upcoming[0] && upcoming[0].ufRank ? upcoming[0] : recent[0];
       const head = el("div", "hub-sport");
@@ -1150,9 +1150,23 @@ import { firebaseConfig } from "./firebase-config.js";
       if (recent.length) recent.forEach(g => col.append(hubRow(g, false)));
       else col.append(el("div", "hub-none", "No games played yet"));
     });
+    if (document.body.classList.contains("portrait")) Object.values(H.cols).forEach(trimHubCol);
     H.upd.textContent = allAt ? "Schedules, scores & AP rankings from ESPN · updated " + new Date(allAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "Loading schedules…";
   }
 
+  // phone: drop games from a team's box until it fits, taking from whichever list is longer (keeps at least one of each)
+  function trimHubCol(col) {
+    for (let guard = 0; guard < 8 && col.scrollHeight > col.clientHeight + 1; guard++) {
+      const labs = col.querySelectorAll(".hub-lab"), rows = [...col.querySelectorAll(".hub-row")];
+      const up = rows.filter(r => labs[1] && (r.compareDocumentPosition(labs[1]) & Node.DOCUMENT_POSITION_FOLLOWING));
+      const past = rows.filter(r => !up.includes(r));
+      const from = up.length >= past.length ? (up.length > 1 ? up : past.length > 1 ? past : null) : (past.length > 1 ? past : up.length > 1 ? up : null);
+      if (!from) break;
+      from[from.length - 1].remove();
+    }
+  }
+  // phone: keep checking the fit once a second (late-loading fonts and logos change heights)
+  setInterval(() => { if (document.body.classList.contains("portrait") && mainV.HUB && !mainV.HUB.root.hidden) Object.values(mainV.HUB.cols).forEach(trimHubCol); }, 1000);
   // count a score up from 0 when the win screen first appears
   // ---------- Gators touchdown takeover ----------
   const TD_MS = 6500;
@@ -1398,7 +1412,7 @@ import { firebaseConfig } from "./firebase-config.js";
       if (document.body.classList.contains("portrait") !== portrait) { document.body.classList.toggle("portrait", portrait); if (mainV.HUB) mainV.HUB.sig = ""; requestAnimationFrame(render); }
       if (portrait) {   // phone held upright: 1080 wide, as tall as the screen
         const s = w / 1080, sh = Math.round(h / s);
-        stage.style.setProperty("--sh", sh + "px");
+        if (stage.style.getPropertyValue("--sh") !== sh + "px") { stage.style.setProperty("--sh", sh + "px"); if (mainV.HUB) { mainV.HUB.sig = ""; requestAnimationFrame(render); } }
         let probe = document.getElementById("safeProbe");
         if (!probe) { probe = document.createElement("div"); probe.id = "safeProbe"; probe.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)"; document.body.append(probe); }
         const pc = getComputedStyle(probe);
