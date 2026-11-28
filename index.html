@@ -1461,8 +1461,21 @@ import { firebaseConfig } from "./firebase-config.js";
   }
 
   // ---------- automatic mode: every screen follows the Gators' three schedules on its own ----------
-  // live game (football first) > game starting within 90 min > a final until 6 AM the next morning > between-games slide
-  const PRE_WINDOW = 90 * 60000, MORNING_HOUR = 6, STALE_PRE = 4 * 3600000;
+  // live game (football first) > game starting within 90 min > a final for 1 hour after it ends > between-games slide
+  const PRE_WINDOW = 90 * 60000, FINAL_SHOW = 60 * 60000, STALE_PRE = 4 * 3600000;
+  // ESPN's schedule has start times only. When this screen watches a game go final it notes the time;
+  // otherwise (screen turned on after the game) it estimates the end from a typical game length.
+  const GAME_LEN = { football: 3.5 * 3600000, mbb: 2.25 * 3600000, wbb: 2.25 * 3600000 };
+  let endSeen = {};
+  try { endSeen = JSON.parse(localStorage.getItem("gatorEnds") || "{}") || {}; } catch (e) {}
+  function noteEnd(id) {
+    if (endSeen[id]) return;
+    endSeen[id] = Date.now();
+    const cut = Date.now() - 2 * 86400000;   // forget anything older than two days
+    Object.keys(endSeen).forEach(k => { if (endSeen[k] < cut) delete endSeen[k]; });
+    try { localStorage.setItem("gatorEnds", JSON.stringify(endSeen)); } catch (e) {}
+  }
+  const endOf = (g) => endSeen[g.id] || (g.date.getTime() + (GAME_LEN[g.sport] || GAME_LEN.football));
   const ALL = {}; let allAt = 0, AUTO, colorCache = {};
   const PREVIEW_HUB = /[?&]preview=hub\b/.test(location.search);
   async function loadAll() {
@@ -1472,7 +1485,6 @@ import { firebaseConfig } from "./firebase-config.js";
     allAt = Date.now();
     autoTick(); render();
   }
-  function nextMorning(d) { const m = new Date(d); m.setHours(MORNING_HOUR, 0, 0, 0); if (m <= d) m.setDate(m.getDate() + 1); return m; }
   function pickAuto() {
     if (!allAt) return undefined;   // schedules not loaded yet
     const t = Date.now(), list = [];
@@ -1484,7 +1496,7 @@ import { firebaseConfig } from "./firebase-config.js";
     if (live.length) return live[0];
     const soon = list.filter(g => state(g) === "pre" && g.date - t < PRE_WINDOW && t - g.date < STALE_PRE).sort(order);
     if (soon.length) return soon[0];
-    const finals = list.filter(g => state(g) === "post" && t < nextMorning(g.date));
+    const finals = list.filter(g => state(g) === "post" && t < endOf(g) + FINAL_SHOW);
     if (finals.length) return finals.find(g => AUTO && g.id === AUTO.id) || finals.sort((a, b) => b.date - a.date)[0];
     return null;   // between games
   }
@@ -1510,7 +1522,7 @@ import { firebaseConfig } from "./firebase-config.js";
   }
   const src = () => S.mode === "auto" ? "auto" : S.source;
   function autoNote() {
-    const rule = " Live games come first (football before basketball), a game goes up 90 minutes before it starts, and a final stays up until 6 AM the next morning.";
+    const rule = " Live games come first (football before basketball), a game goes up 90 minutes before it starts, and a final stays up for 1 hour after the game ends, then the between-games slide comes back.";
     if (AUTO === undefined) return "Loading the Gators' schedules…" + rule;
     if (AUTO === null) return "Showing now: the between-games slide (upcoming games, recent results and rankings)." + rule;
     const st = LIVE && LIVE.gameId === AUTO.id ? LIVE.state : AUTO.state;
@@ -1788,6 +1800,7 @@ import { firebaseConfig } from "./firebase-config.js";
         });
         if (!next.lastScore && LIVE.lastScore) next.lastScore = LIVE.lastScore;
       }
+      if (next.state === "post" && LIVE && LIVE.gameId === next.gameId && LIVE.state === "in") noteEnd(next.gameId);
       LIVE = next; liveErr = 0; lastFetchOk = Date.now();
       if (next.oppColor) colorCache[CG().opp.id] = [next.oppColor, next.oppAlt, next.oppName];
       shareFeed();
@@ -1973,7 +1986,7 @@ import { firebaseConfig } from "./firebase-config.js";
   pollLive();
   loadAll();
   setInterval(loadAll, 2 * 60000);   // schedules + who is live; a few small requests every 2 minutes
-  setInterval(() => { autoTick(); }, 30000);   // time-based switches: pregame window, 6 AM cutoff
+  setInterval(() => { autoTick(); }, 30000);   // time-based switches: pregame window, 1-hour final
   // reload once a day around 4 AM so a TV left on for weeks picks up updates and starts fresh
   setInterval(() => { const d = new Date(); if (d.getHours() === 4 && d.getMinutes() < 2 && performance.now() > 3600000) location.reload(); }, 60000);
 })();
