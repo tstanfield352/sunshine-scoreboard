@@ -260,7 +260,8 @@ button, input, select { font: inherit; color: inherit; }
 .fn-body { display: grid; grid-template-columns: 540px 1fr 540px; grid-template-rows: minmax(0, 1fr); min-height: 0; }
 .fn-team { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 40px 28px; animation: htRise .8s ease-out .3s both; transition: opacity .6s, filter .6s; }
 .fn-team.r { animation-delay: .4s; }
-.fn-team.lose { opacity: .55; filter: saturate(.35); }
+.fn-team.lose { opacity: .4; filter: grayscale(.85) brightness(.85); }
+.fn-team.win .fn-logowrap { transform: scale(1.3); margin-bottom: 20px; }
 .fn-logowrap { position: relative; width: 130px; height: 130px; display: grid; place-items: center; }
 .fn-rays { position: absolute; left: 50%; top: 50%; width: 420px; height: 420px; margin: -210px 0 0 -210px; border-radius: 50%; display: none;
   background: repeating-conic-gradient(color-mix(in srgb, var(--c2) 38%, transparent) 0 8deg, transparent 8deg 22deg);
