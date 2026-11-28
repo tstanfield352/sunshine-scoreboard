@@ -1856,10 +1856,16 @@ import { firebaseConfig } from "./firebase-config.js";
     return v;
   }
 
+  let boardSeen = false, holdExpired = false;
+  setTimeout(() => { holdExpired = true; try { render(); } catch (e) {} }, 8000);   // never stay blank forever
   function render() {
     TEAMS.opp = oppTeam(CG().opp);
     const v = view();
     paintStage(mainV, v); paintStage(prevV, v);
+    // hold the screen blank until we know what it should show (board state synced, and in auto mode the schedules loaded),
+    // so a refresh between games doesn't flash a scoreboard before the between-games slide
+    const ready = boardSeen && (S.mode !== "auto" || AUTO !== undefined);
+    $("stageMain").style.visibility = ready || holdExpired ? "" : "hidden";
     if (!$("control").hidden) paintControl();
   }
 
@@ -1899,7 +1905,7 @@ import { firebaseConfig } from "./firebase-config.js";
   function connect() {
     setConn("", "Connecting…");
     let gotIt = false;
-    const timer = setTimeout(() => { if (!gotIt) setConn("bad", "Can't reach the scoreboard server. Showing the last known score."); }, 10000);
+    const timer = setTimeout(() => { if (!gotIt) { setConn("bad", "Can't reach the scoreboard server. Showing the last known score."); boardSeen = true; render(); } }, 10000);
     try {
       const app = initializeApp(firebaseConfig);
       fdb = getDatabase(app);
@@ -1907,6 +1913,7 @@ import { firebaseConfig } from "./firebase-config.js";
     } catch (e) {
       clearTimeout(timer);
       setConn("bad", "Firebase isn't set up yet. Paste your config into firebase-config.js.");
+      boardSeen = true; render();
       return;
     }
     onValue(dbRef(fdb, ".info/serverTimeOffset"), (snap) => { offset = Number(snap.val()) || 0; });
@@ -1916,14 +1923,14 @@ import { firebaseConfig } from "./firebase-config.js";
     });
     ref = dbRef(fdb, "board/live");
     onValue(ref, (snap) => {
-      gotIt = true; clearTimeout(timer); dbLive = true;
+      gotIt = true; clearTimeout(timer); dbLive = true; boardSeen = true;
       const v = snap.val();
       if (v) {
         const n = sanitize(v);
         if (!writing || (n.rev || 0) >= (S.rev || 0)) { S = n; render(); }
       }
     }, (err) => {
-      clearTimeout(timer); dbLive = false;
+      clearTimeout(timer); dbLive = false; boardSeen = true; render();
       setConn("bad", "Can't read the board (" + (err && err.code || "error") + "). Check your database rules.");
     });
 
