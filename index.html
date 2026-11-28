@@ -1643,7 +1643,7 @@ import { firebaseConfig } from "./firebase-config.js";
     [...$("sourceBtns").children].forEach(b => b.classList.toggle("on", b.dataset.src === src()));
     [...$("bannerModeBtns").children].forEach(b => b.classList.toggle("on", b.dataset.bm === S.bannerMode));
     $("sourceNote").textContent = S.mode === "auto" ? "Automatic game mode always uses live game data. To run the controls yourself, choose \"I pick the game\" above first." : S.source === "auto"
-      ? "Score, clock, quarter, possession, down, field position, win probability and timeouts come from the live game feed (ESPN), checked every 4 seconds. The clock ticks between updates. The score buttons below are ignored. Flag, banner and title still work."
+      ? "Score, clock, quarter, possession, down, field position, win probability and timeouts come from the live game feed (ESPN), checked every 2 seconds. The clock ticks between updates. The score buttons below are ignored. Flag, banner and title still work."
       : "You control everything with the buttons below. Switch back to Automatic any time.";
     document.body.classList.toggle("auto-src", src() === "auto");
   }
@@ -1745,7 +1745,7 @@ import { firebaseConfig } from "./firebase-config.js";
   async function fetchSummary() {
     lastSummary = Date.now();
     try {
-      const r = await fetch(sbUrl().replace("/scoreboard", "/summary") + "?event=" + CG().gameId + "&_=" + Math.floor(Date.now() / 8000), { cache: "no-store" });
+      const r = await fetch(sbUrl().replace("/scoreboard", "/summary") + "?event=" + CG().gameId + "&_=" + Date.now(), { cache: "no-store" });
       if (!r.ok) return;
       const j = await r.json();
       const out = { stats: {}, leaders: {}, forPeriod: LIVE ? LIVE.period : "" };
@@ -1805,8 +1805,8 @@ import { firebaseConfig } from "./firebase-config.js";
       if (next.oppColor) colorCache[CG().opp.id] = [next.oppColor, next.oppAlt, next.oppName];
       shareFeed();
       autoTick();   // a game just ending can hand the board to another game still on
-      if (next.period === "HALF" && Date.now() - lastSummary > 15000) fetchSummary();
-      else if (isBB(CG()) && next.state === "in" && Date.now() - lastSummary > 8000) fetchSummary();
+      // during the game (and halftime) pull the full game details on every 2-second poll
+      if ((next.state === "in" || next.period === "HALF") && Date.now() - lastSummary > 1500) fetchSummary();
       // final stats: fetch right away when the game ends (HTDATA still holds halftime numbers), then once a minute
       if (next.period === "FINAL" && (!HTDATA || HTDATA.forPeriod !== "FINAL" || Date.now() - lastSummary > 60000)) fetchSummary();
       render();
@@ -1992,7 +1992,7 @@ import { firebaseConfig } from "./firebase-config.js";
   connect();
   pollLive();
   loadAll();
-  setInterval(loadAll, 2 * 60000);   // schedules + who is live; a few small requests every 2 minutes
+  setInterval(loadAll, 5 * 60000);   // schedules + who is live; a few small requests every 5 minutes
   setInterval(() => { autoTick(); }, 30000);   // time-based switches: pregame window, 1-hour final
   // reload once a day around 4 AM so a TV left on for weeks picks up updates and starts fresh
   setInterval(() => { const d = new Date(); if (d.getHours() === 4 && d.getMinutes() < 2 && performance.now() > 3600000) location.reload(); }, 60000);
