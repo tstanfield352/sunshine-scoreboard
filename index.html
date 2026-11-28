@@ -336,6 +336,7 @@ button, input, select { font: inherit; color: inherit; }
 .hub-lab { font: 700 19px var(--text); letter-spacing: .3em; color: var(--uf-orange); text-transform: uppercase; margin: 26px 0 6px; }
 .hub-lab:has(.hub-wp) { display: flex; justify-content: space-between; align-items: baseline; }
 .hub-wp { letter-spacing: .12em; color: var(--ink); }
+:root { --fav: #22c55e; --dog: #ef4444; }
 .hub-row { display: grid; grid-template-columns: 104px 58px minmax(0, 1fr) auto; align-items: center; column-gap: 16px; padding: 11px 0; border-top: 2px solid var(--line); }
 .hub-date { text-align: center; line-height: 1; }
 .hub-date small { display: block; font: 700 17px var(--text); letter-spacing: .14em; color: var(--ink-dim); text-transform: uppercase; }
@@ -815,6 +816,12 @@ import { firebaseConfig } from "./firebase-config.js";
       V.wpL.style.color = TEAMS[st.left].c2; V.wpR.style.color = TEAMS[st.right].c2;
       V.wpLi.style.width = (lp * 100) + "%"; V.wpLi.style.background = TEAMS[st.left].c2;
       V.wpRi.style.width = ((1 - lp) * 100) + "%"; V.wpRi.style.background = TEAMS[st.right].c2;
+      // Florida's side: green when favored, red when not
+      if (st.left === "uf" || st.right === "uf") {
+        const ufP = st.left === "uf" ? lp : 1 - lp, fc = ufP >= 0.5 ? "var(--fav)" : "var(--dog)";
+        const [n, b] = st.left === "uf" ? [V.wpL, V.wpLi] : [V.wpR, V.wpRi];
+        n.style.color = fc; b.style.background = fc;
+      }
     } else V.wp.hidden = true;
     paintClock(V, st);
     paintHalftime(V, st);
@@ -1051,7 +1058,7 @@ import { firebaseConfig } from "./firebase-config.js";
       const rec = el("div", "hub-rec");
       if (d.team && d.team.recordSummary) { rec.append(el("b", "", d.team.recordSummary)); if (d.team.standingSummary) rec.append(document.createTextNode("  ·  " + d.team.standingSummary)); }
       const lab = el("div", "hub-lab", "Up next");
-      if (upcoming[0] && upcoming[0].wp != null) lab.append(el("span", "hub-wp", "Win prob " + Math.round(upcoming[0].wp) + "%"));
+      if (upcoming[0] && upcoming[0].wp != null) { const w = el("span", "hub-wp", "Win prob " + Math.round(upcoming[0].wp) + "%"); w.style.color = upcoming[0].wp >= 50 ? "var(--fav)" : "var(--dog)"; lab.append(w); }
       col.append(head, rec, lab);
       if (upcoming.length) upcoming.forEach(g => col.append(hubRow(g, true)));
       else col.append(el("div", "hub-none", recent.length ? "No more games scheduled yet" : "Schedule not posted yet"));
