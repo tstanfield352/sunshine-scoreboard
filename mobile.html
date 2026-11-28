@@ -481,6 +481,12 @@ body.portrait .hub-col { padding: 22px 30px; }
 body.portrait .hub-sport h3 { font-size: 48px; }
 body.portrait .hub-lab { margin: 16px 0 4px; }
 body.portrait .hub-row { padding: 9px 0; }
+.hub-win { display: none; }
+body.portrait .hub-win { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 110px; line-height: 1; }
+body.portrait .hub-win b { font-size: 40px; font-weight: 900; font-variant-numeric: tabular-nums; }
+body.portrait .hub-win small { font: 700 16px var(--text); letter-spacing: .24em; color: var(--ink-dim); text-transform: uppercase; margin-top: 4px; padding-left: .24em; }
+body.portrait .hub-win.fav b { color: var(--live); }
+body.portrait .hub-win.dog b { color: var(--stop); }
 body.portrait .hub-foot { flex-direction: column; gap: 6px; justify-content: center; text-align: center; padding: 20px 40px calc(22px + var(--sab, 0px)); }
 </style>
 </head>
@@ -1099,7 +1105,33 @@ import { firebaseConfig } from "./firebase-config.js";
     const n = Math.round((a - b) / 86400000);
     return n === 0 ? "Today" : n === 1 ? "Tomorrow" : n === -1 ? "Yesterday" : d.toLocaleDateString([], { weekday: "short" });
   }
-  function hubRow(g, upcoming) {
+  // ---------- phone: Florida's chance to win each upcoming game (ESPN matchup predictor) ----------
+  const PRED = {};   // game id -> { pct, at }
+  function hubWin(g, sport) {
+    const box = el("div", "hub-win");
+    const p = PRED[g.id];
+    if (!p || Date.now() - p.at > 30 * 60000) fetchPred(g, sport);   // refresh every 30 minutes
+    if (p && p.pct != null) {
+      const n = Math.round(p.pct);
+      box.classList.add(n > 50 ? "fav" : n < 50 ? "dog" : "even");
+      box.append(el("b", "", n + "%"), el("small", "", "Win"));
+    }
+    return box;
+  }
+  async function fetchPred(g, sport) {
+    const old = PRED[g.id];
+    PRED[g.id] = { pct: old ? old.pct : null, at: Date.now() };   // mark as fetched so rows don't refire
+    try {
+      const r = await fetch(ESPN + SPORTS[sport].path + "/summary?event=" + g.id, { cache: "no-store" });
+      if (!r.ok) return;
+      const pr = (await r.json()).predictor || {};
+      const side = [pr.homeTeam, pr.awayTeam].find(t => t && String(t.id) === String(UF_ID));
+      const pct = side ? parseFloat(side.gameProjection) : NaN;
+      PRED[g.id] = { pct: isFinite(pct) ? pct : null, at: Date.now() };
+      if (!old || old.pct !== PRED[g.id].pct) { mainV.HUB.sig = ""; render(); }
+    } catch (e) {}
+  }
+  function hubRow(g, upcoming, sport) {
     const row = el("div", "hub-row");
     let first;
     if (upcoming) {
@@ -1116,7 +1148,7 @@ import { firebaseConfig } from "./firebase-config.js";
     if (upcoming) {
       const time = g.timeTBD ? "Time TBA" : g.date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
       opp.append(el("small", "", [time, g.tv].filter(Boolean).join(" · ")));
-      row.append(first, logo, opp, el("span"));
+      row.append(first, logo, opp, hubWin(g, sport));
     } else {
       opp.append(el("small", "", g.date.toLocaleDateString([], { month: "short", day: "numeric" }) + (g.note ? " · " + g.note : "")));
       row.append(first, logo, opp, el("div", "hub-score", g.us + "–" + g.them));
@@ -1144,7 +1176,7 @@ import { firebaseConfig } from "./firebase-config.js";
       const rec = el("div", "hub-rec");
       if (d.team && d.team.recordSummary) { rec.append(el("b", "", d.team.recordSummary)); if (d.team.standingSummary) rec.append(document.createTextNode("  ·  " + d.team.standingSummary)); }
       col.append(head, rec, el("div", "hub-lab", "Up next"));
-      if (upcoming.length) upcoming.forEach(g => col.append(hubRow(g, true)));
+      if (upcoming.length) upcoming.forEach(g => col.append(hubRow(g, true, k)));
       else col.append(el("div", "hub-none", recent.length ? "No more games scheduled yet" : "Schedule not posted yet"));
       col.append(el("div", "hub-lab", "Recent results"));
       if (recent.length) recent.forEach(g => col.append(hubRow(g, false)));
