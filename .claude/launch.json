@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "scoreboard", "runtimeExecutable": "bash", "runtimeArgs": ["-c", "cd /private/tmp/claude-501/-Users-thomasstanfield--claude-spares-spare-H4Ot9Q/a3abc278-7548-4161-9821-23b2d5d49ade/scratchpad/site && exec python3 -m http.server 8781"], "port": 8781 }
+  ]
+}

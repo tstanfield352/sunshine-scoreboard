@@ -78,6 +78,8 @@ button, input, select { font: inherit; color: inherit; }
 .team.right .team-head { flex-direction: row-reverse; }
 .logo { width: 180px; height: 180px; object-fit: contain; filter: drop-shadow(0 8px 24px rgba(0,0,0,.45)); flex: none; }
 .logo[hidden] { display: none !important; }
+/* the gator mark is wide and short; give it a wider box so it never renders smaller than the opponent */
+.logo.uf { width: 260px; }
 .names { display: flex; flex-direction: column; min-width: 0; }
 .team.right .names { align-items: flex-end; }
 .rec { font-size: 34px; font-weight: 600; color: var(--ink-dim); letter-spacing: .12em; margin-top: 8px; min-height: 40px; }
@@ -175,7 +177,7 @@ button, input, select { font: inherit; color: inherit; }
 #display:hover .conn { opacity: .8; }
 
 /* ---------- HALFTIME TAKEOVER ---------- */
-.ht { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 5; display: grid; grid-template-rows: 190px 1fr 110px; overflow: hidden;
+.ht { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 5; display: grid; grid-template-rows: 190px minmax(0, 1fr) 110px; overflow: hidden;
   background:
     linear-gradient(105deg, color-mix(in srgb, var(--L1) 55%, transparent) 0 18%, transparent 42%),
     linear-gradient(-105deg, color-mix(in srgb, var(--R1) 55%, transparent) 0 18%, transparent 42%),
@@ -193,12 +195,13 @@ button, input, select { font: inherit; color: inherit; }
 .ht-kicker { font: 600 26px var(--text); letter-spacing: .5em; color: var(--ink-dim); text-transform: uppercase; padding-left: .5em; }
 .ht-title { font-size: 150px; font-weight: 900; line-height: .85; letter-spacing: .14em; padding-left: .14em; text-transform: uppercase; color: var(--ink);
   background: linear-gradient(90deg, var(--LC2), #fff 40%, #fff 60%, var(--RC2)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.ht-body { display: grid; grid-template-columns: 540px 1fr 540px; }
+.ht-body { display: grid; grid-template-columns: 540px 1fr 540px; grid-template-rows: minmax(0, 1fr); min-height: 0; }
 .ht-team { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6px 40px 0; animation: htRise .8s ease-out both; }
 .ht-team.r { animation-delay: .1s; }
 @keyframes htRise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
 .ht-logo { width: 150px; height: 150px; object-fit: contain; filter: drop-shadow(0 10px 30px rgba(0,0,0,.5)); }
 .ht-logo[hidden] { display: none !important; }
+.ht-logo.uf { width: 220px; height: 150px; }
 .ht-school { margin-top: 10px; font-size: 32px; font-weight: 600; letter-spacing: .22em; color: var(--c2); text-transform: uppercase; white-space: nowrap; }
 .ht-school b { font-weight: 900; margin-right: .4em; letter-spacing: .06em; }
 .ht-school b:empty { display: none; }
@@ -212,16 +215,16 @@ button, input, select { font: inherit; color: inherit; }
 .ht-ld .k { font: 700 18px var(--text); letter-spacing: .2em; color: var(--c2); }
 .ht-ld .n { font-size: 32px; font-weight: 800; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; }
 .ht-ld .v { font: 500 20px var(--text); color: var(--ink-dim); margin-top: 4px; white-space: nowrap; }
-.ht-mid { display: flex; flex-direction: column; align-items: center; padding: 0 40px; border-left: 2px solid var(--line); border-right: 2px solid var(--line); background: rgba(0,0,0,.28); }
-.ht-lines { display: flex; gap: 14px; margin: 18px 0 22px; min-height: 76px; }
+.ht-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 24px 40px; min-height: 0; overflow: hidden; border-left: 2px solid var(--line); border-right: 2px solid var(--line); background: rgba(0,0,0,.28); }
+.ht-lines { display: flex; gap: 14px; min-height: 76px; }
 .ht-q { display: grid; grid-template-columns: auto auto auto; align-items: baseline; gap: 14px; padding: 8px 22px; border: 2px solid var(--line); border-radius: 8px; background: var(--rail); font-variant-numeric: tabular-nums; }
 .ht-q .ql { font: 700 18px var(--text); letter-spacing: .2em; color: var(--ink-dim); grid-column: 1 / -1; text-align: center; }
 .ht-q .qs { font-size: 40px; font-weight: 800; line-height: 1; }
 .ht-q .qd { color: var(--ink-dim); font-size: 30px; }
-.ht-stats { width: 100%; display: grid; gap: 16px; }
-.ht-row { display: grid; grid-template-columns: 150px 1fr 150px; align-items: center; column-gap: 20px; animation: htRise .6s ease-out both; }
-.ht-row .lv, .ht-row .rv { font-size: 46px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
-.ht-row .rv { text-align: right; }
+.ht-stats { width: 100%; max-width: 720px; display: grid; gap: 20px; }
+.ht-row { display: grid; grid-template-columns: 130px 1fr 130px; align-items: center; column-gap: 24px; animation: htRise .6s ease-out both; }
+.ht-row .lv, .ht-row .rv { font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.ht-row .lv { text-align: right; } .ht-row .rv { text-align: left; }
 .ht-row .lv.win { color: var(--LC2); } .ht-row .rv.win { color: var(--RC2); }
 .ht-row .mid { display: grid; gap: 8px; }
 .ht-row .lab { font: 700 19px var(--text); letter-spacing: .24em; color: var(--ink-dim); text-align: center; text-transform: uppercase; }
@@ -275,6 +278,7 @@ button, input, select { font: inherit; color: inherit; }
 @keyframes fnSpin { to { transform: rotate(360deg); } }
 .fn-logo { position: relative; width: 130px; height: 130px; object-fit: contain; filter: drop-shadow(0 10px 30px rgba(0,0,0,.55)); }
 .fn-logo[hidden] { display: none !important; }
+.fn-logo.uf { width: 190px; max-width: none; }
 .fn-team.win .fn-logo { animation: fnBob 2.4s ease-in-out infinite; }
 @keyframes fnBob { 0%,100% { transform: translateY(0) scale(1.05); } 50% { transform: translateY(-12px) scale(1.12); } }
 .fn-school { margin-top: 12px; font-size: 30px; font-weight: 600; letter-spacing: .22em; color: var(--c2); text-transform: uppercase; white-space: nowrap; }
@@ -741,8 +745,8 @@ import { firebaseConfig } from "./firebase-config.js";
       P.schoolTxt.textContent = t.school; P.mascot.textContent = t.mascot;
       const rk = st.ranks && st.ranks[key];
       P.rank.textContent = rk ? "#" + rk : "";
+      if (P.logo.dataset.src !== t.logo) { P.logo.dataset.src = t.logo; P.logo.hidden = false; P.logo.src = t.logo; } P.logo.classList.toggle("uf", key === "uf");
       fitNames(P);
-      if (P.logo.dataset.src !== t.logo) { P.logo.dataset.src = t.logo; P.logo.hidden = false; P.logo.src = t.logo; }
       P.rec.textContent = (st.records && st.records[key]) || "";
       const val = st.score[key];
       if (V.shown[key] !== null && val > V.shown[key]) { P.score.classList.remove("bump"); void P.score.offsetWidth; P.score.classList.add("bump"); }
@@ -912,7 +916,7 @@ import { firebaseConfig } from "./firebase-config.js";
     const ht = st.ht || null;
     [[H.L, lk, lt, rk], [H.R, rk, rt, lk]].forEach(([P, key, t, other]) => {
       P.t.style.setProperty("--c2", t.c2);
-      if (P.logo.dataset.src !== t.logo) { P.logo.dataset.src = t.logo; P.logo.hidden = false; P.logo.src = t.logo; }
+      if (P.logo.dataset.src !== t.logo) { P.logo.dataset.src = t.logo; P.logo.hidden = false; P.logo.src = t.logo; } P.logo.classList.toggle("uf", key === "uf");
       const rk2 = st.ranks && st.ranks[key]; P.rank.textContent = rk2 ? "#" + rk2 : "";
       P.sname.textContent = t.school; P.mascot.textContent = t.mascot;
       P.score.textContent = String(st.score[key]);
@@ -1187,7 +1191,7 @@ import { firebaseConfig } from "./firebase-config.js";
     const fresh = F.entered !== sig;
     [[F.L, lk, lt, rk], [F.R, rk, rt, lk]].forEach(([P, key, t, other]) => {
       P.t.style.setProperty("--c2", t.c2);
-      if (P.logo.dataset.src !== t.logo) { P.logo.dataset.src = t.logo; P.logo.hidden = false; P.logo.src = t.logo; }
+      if (P.logo.dataset.src !== t.logo) { P.logo.dataset.src = t.logo; P.logo.hidden = false; P.logo.src = t.logo; } P.logo.classList.toggle("uf", key === "uf");
       const r = st.ranks && st.ranks[key]; P.rank.textContent = r ? "#" + r : "";
       P.sname.textContent = t.school; P.mascot.textContent = t.mascot;
       P.rec.textContent = (st.records && st.records[key]) || "";
@@ -1324,7 +1328,7 @@ import { firebaseConfig } from "./firebase-config.js";
   function fitNames(P) {
     const names = P.school.parentNode, head = names.parentNode;
     names.style.setProperty("--fit", "1");
-    const logoW = P.logo.hidden ? 0 : 180 + 28;
+    const logoW = P.logo.hidden ? 0 : (P.logo.classList.contains("uf") ? 260 : 180) + 28;
     const room = P.t.clientWidth - 120 - logoW;
     const need = Math.max(P.school.scrollWidth, P.mascot.scrollWidth);
     if (room > 0 && need > room) names.style.setProperty("--fit", (Math.floor(room / need * 100) / 100).toFixed(2));
