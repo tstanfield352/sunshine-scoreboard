@@ -91,6 +91,47 @@ button, input, select { font: inherit; color: inherit; }
 .score { font-size: 300px; font-weight: 800; line-height: .82; font-variant-numeric: tabular-nums; margin-top: 18px; letter-spacing: -.01em; transition: transform .3s; }
 .score.bump { animation: bump .6s ease-out; }
 @keyframes bump { 0% { transform: scale(1); } 30% { transform: scale(1.12); color: var(--c2); } 100% { transform: scale(1); } }
+/* score change: the number rolls in with a soft team-color glow; a small play tag slides out under it */
+.score { position: relative; }
+.score::before { content: ""; position: absolute; inset: -12% -22%; z-index: -1; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c2) 45%, transparent), transparent); }
+.score::after { content: attr(data-tag); position: absolute; top: 100%; margin-top: 14px; padding: 4px 16px; border-radius: 6px; z-index: 2; pointer-events: none;
+  font-size: 34px; font-weight: 800; letter-spacing: .16em; line-height: 1.2; white-space: nowrap; text-transform: uppercase;
+  background: var(--c1); color: #fff; border-left: 6px solid var(--c2); opacity: 0; }
+.team.left .score::after { left: 0; }
+.team.right .score::after { right: 0; border-left: 0; border-right: 6px solid var(--c2); }
+.score.roll { animation: scRoll .55s cubic-bezier(.2,.9,.3,1.15); }
+.score.roll::before { animation: scGlow 1.6s ease-out; }
+.score.tagged::after { animation: scTag 2.8s ease-in-out both; }
+@keyframes scRoll { from { transform: translateY(35%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes scGlow { 15% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes scTag { 0% { opacity: 0; translate: 0 -10px; } 12%, 82% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 0; } }
+@keyframes scTagFade { 0%, 100% { opacity: 0; } 8%, 88% { opacity: 1; } }
+/* sport accent beside the number: ball through the uprights / ball through the hoop */
+.sfx { position: absolute; width: 150px; height: 150px; pointer-events: none; z-index: 2; }
+.sfx svg { width: 100%; height: 100%; overflow: visible; }
+.sfx .posts, .sfx .rim { stroke: var(--c2); stroke-width: 6; fill: none; stroke-linecap: round; opacity: 0; }
+.sfx .net { stroke: rgba(255,255,255,.7); stroke-width: 3; fill: none; opacity: 0; transform-box: fill-box; transform-origin: top center; }
+.sfx .ball2, .sfx .ring { transform-box: fill-box; transform-origin: center; opacity: 0; }
+.sfx .ring { fill: none; stroke: var(--c2); stroke-width: 4; }
+.sfx.fg .posts { animation: scFade 1.8s ease both; }
+.sfx.fg .ball2 { animation: scKick 1.1s cubic-bezier(.3,.6,.4,1) .15s both; }
+.sfx.td .ball2 { animation: scSpiral 1.2s ease-out both; }
+.sfx.hoop .rim { animation: scFade 1.5s ease both; }
+.sfx.hoop .net { animation: scFade 1.5s ease both, scSwish .45s ease-out .45s; }
+.sfx.hoop .ball2 { animation: scDrop .8s cubic-bezier(.5,0,.8,.6) both; }
+.sfx.three .ring { animation: scRing 1s ease-out .45s both; }
+@keyframes scFade { 0%, 100% { opacity: 0; } 15%, 75% { opacity: .9; } }
+@keyframes scKick { 0% { opacity: 1; transform: translate(-10px, 120px) rotate(0) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(0, -10px) rotate(-720deg) scale(.55); } }
+@keyframes scSpiral { 0% { opacity: 0; transform: translate(-60px, 90px) rotate(-30deg); } 20%, 80% { opacity: 1; } 100% { opacity: 0; transform: translate(60px, -30px) rotate(-30deg); } }
+@keyframes scDrop { 0% { opacity: 0; transform: translateY(-80px); } 15%, 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(70px); } }
+@keyframes scSwish { 40% { transform: scaleY(1.25) scaleX(.85); } 100% { transform: none; } }
+@keyframes scRing { 0% { opacity: .9; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.6); } }
+@media (prefers-reduced-motion: reduce) {
+  .score.roll, .score.roll::before { animation: none; }
+  .score.tagged::after { animation-name: scTagFade; }
+  .sfx { display: none; }
+}
 .poss { display: flex; align-items: center; gap: 14px; margin-top: 12px; height: 44px; font-size: 30px; font-weight: 700; letter-spacing: .16em; color: var(--c2); visibility: hidden; text-transform: uppercase; }
 .team.has-ball .poss { visibility: visible; }
 .team.right .poss { flex-direction: row-reverse; }
@@ -529,6 +570,9 @@ body.portrait .hub-win small { font: 700 16px var(--text); letter-spacing: .24em
 body.portrait .hub-win.fav b { color: var(--live); }
 body.portrait .hub-win.dog b { color: var(--stop); }
 body.portrait .hub-foot { flex-direction: column; gap: 6px; justify-content: center; text-align: center; padding: 20px 40px calc(22px + var(--sab, 0px)); }
+/* portrait: center the score tag under the number; no room for the sport accent beside it */
+body.portrait .team .score::after { left: 50%; right: auto; transform: translateX(-50%); border-right: 0; border-left: 6px solid var(--c2); }
+body.portrait .sfx { display: none; }
 </style>
 </head>
 <body>
@@ -827,8 +871,9 @@ import { firebaseConfig } from "./firebase-config.js";
       const score = el("div", "score", "0");
       const poss = el("div", "poss"); poss.innerHTML = football; poss.append(el("span", "", "Ball"));
       const flash = el("div", "flash");
-      t.append(stripe, head, score, poss, flash);
-      return { t, logo, school, schoolTxt, mascot, rank, rec, score, flash };
+      const sfx = el("div", "sfx");
+      t.append(stripe, head, score, poss, flash, sfx);
+      return { t, logo, school, schoolTxt, mascot, rank, rec, score, flash, sfx };
     };
     const L = mkTeam("left"), R = mkTeam("right");
     const center = el("div", "center");
@@ -885,7 +930,7 @@ import { firebaseConfig } from "./firebase-config.js";
       if (P.logo.dataset.src !== t.logo) { P.logo.dataset.src = t.logo; P.logo.hidden = false; P.logo.src = t.logo; }
       P.rec.textContent = (st.records && st.records[key]) || "";
       const val = st.score[key];
-      if (V.shown[key] !== null && val > V.shown[key]) { P.score.classList.remove("bump"); void P.score.offsetWidth; P.score.classList.add("bump"); }
+      if (V.shown[key] !== null && val > V.shown[key]) { P.score.classList.remove("roll"); void P.score.offsetWidth; P.score.classList.add("roll"); }
       V.shown[key] = val;
       P.score.textContent = String(val);
       P.t.classList.toggle("has-ball", !isBB(st) && st.poss === key && !["PRE", "HALF", "FINAL"].includes(st.period));
@@ -906,13 +951,12 @@ import { firebaseConfig } from "./firebase-config.js";
     if (ls && ls.at && ls.at !== V.lastFlashAt && now() - ls.at < 8000 && TEAMS[ls.team]) {
       V.lastFlashAt = ls.at;
       const label = isBB(st) ? "" : ls.pts >= 6 ? "Touchdown" : { 3: "Field Goal", 2: (ls.kind === "safety" ? "Safety" : "Two-Point"), 1: "Extra Point" }[ls.pts];
-      if (isBB(st)) { if (ls.team === "uf" && ls.pts === 3) gatorTD(V, st); }
-      else if (label && ls.team === "uf" && ls.pts >= 6) gatorTD(V, st);
-      else if (label) {
-        const P = ls.team === lk ? V.L : V.R;
-        P.flash.textContent = label + " " + TEAMS[ls.team].mascot;
-        P.flash.classList.remove("on"); void P.flash.offsetWidth; P.flash.classList.add("on");
+      if (isBB(st)) {
+        if (ls.team === "uf" && ls.pts === 3) gatorTD(V, st);
+        else scoreAccent(V, st, ls, { 3: "Three", 2: "Basket", 1: "Free throw" }[ls.pts] || "", ls.pts === 3 ? "three" : ls.pts === 2 ? "hoop" : "");
       }
+      else if (label && ls.team === "uf" && ls.pts >= 6) gatorTD(V, st);
+      else if (label) scoreAccent(V, st, ls, label, ls.pts >= 6 ? "td" : ls.pts === 3 ? "fg" : "");
     } else if (ls && ls.at && V.lastFlashAt === 0) { V.lastFlashAt = ls.at; }
 
     V.period.textContent = st.periodLabel || periodLabel(st, st.period);
@@ -1261,6 +1305,22 @@ import { firebaseConfig } from "./firebase-config.js";
     const cv = el("canvas", "fx"); cv.width = 1920; cv.height = 1080;
     root.append(logo, title, team, score, cv);
     return { root, title, score, fx: Celebration(cv, root), timer: 0 };
+  }
+  // small score accent for every score except a Gators touchdown / Gators three, which keep the full takeover
+  const SFX = {
+    fb: '<svg viewBox="0 0 150 150" aria-hidden="true"><path class="posts" d="M75 150V95M35 95h80M35 95V10M115 95V10"/><g class="ball2"><ellipse cx="75" cy="60" rx="22" ry="13" fill="#8b4513"/><path d="M66 60h18M70 56v8M75 56v8M80 56v8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g></svg>',
+    bb: '<svg viewBox="0 0 150 150" aria-hidden="true"><circle class="ring" cx="75" cy="70" r="60"/><g class="ball2"><circle cx="75" cy="52" r="20" fill="#f58426"/><path d="M55 52h40M75 32v40M62 37c7 7 7 23 0 30M88 37c-7 7-7 23 0 30" stroke="#111" stroke-width="2" fill="none"/></g><ellipse class="rim" cx="75" cy="72" rx="34" ry="8"/><path class="net" d="M41 74l10 44h48l10-44M51 118l12-44M99 118l-12-44M75 74v44M45 92h60"/></svg>'
+  };
+  function scoreAccent(V, st, ls, label, fx) {
+    const P = ls.team === st.left ? V.L : V.R, sc = P.score, s = P.sfx;
+    sc.dataset.tag = "+" + ls.pts + (label ? " " + label : "");
+    sc.classList.remove("tagged"); void sc.offsetWidth; sc.classList.add("tagged");
+    s.className = "sfx"; s.innerHTML = "";
+    if (!fx || REDUCED) return;
+    s.innerHTML = SFX[isBB(st) ? "bb" : "fb"];
+    s.style.top = (sc.offsetTop - 10) + "px";
+    s.style.left = P.t.classList.contains("left") ? (sc.offsetLeft + sc.offsetWidth + 24) + "px" : (sc.offsetLeft - 174) + "px";
+    void s.offsetWidth; s.classList.add(...(fx === "three" ? ["hoop", "three"] : [fx]));
   }
   // football: "Touchdown" for 6.5s; basketball: "Three!" for a shorter 4.5s so the board comes back quickly
   const BB_TD_MS = 4500;
