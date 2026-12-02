@@ -334,7 +334,7 @@ button, input, select { font: inherit; color: inherit; }
 .fn-team.r .fn-badge { right: auto; left: 70px; transform: rotate(-8deg); }
 .fn-team.win .fn-badge { display: block; }
 @keyframes fnPop { from { opacity: 0; scale: .2; } to { opacity: 1; scale: 1; } }
-.fn-team .ht-leaders { margin-top: 14px; gap: 8px; }
+.fn-team .ht-leaders { margin-top: 14px; gap: 8px; width: auto; max-width: 100%; }   /* shrink to the widest row so the block sits centered under the score */
 .fn-team .ht-ld { padding-top: 8px; }
 .fn-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 24px 40px; min-height: 0; overflow: hidden; border-left: 2px solid var(--line); border-right: 2px solid var(--line); background: rgba(0,0,0,.3); }
 .fn-line { border-collapse: collapse; font-variant-numeric: tabular-nums; animation: htRise .6s ease-out .5s both; }
