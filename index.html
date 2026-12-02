@@ -357,6 +357,14 @@ button, input, select { font: inherit; color: inherit; }
 .fn-foot .ev { font-size: 36px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .fn-foot .sub { font: 500 22px var(--text); color: var(--ink-dim); letter-spacing: .04em; }
 .fn-foot .thx { font-size: 34px; font-weight: 800; letter-spacing: .2em; color: var(--W2); text-transform: uppercase; }
+.fn.plain::after { display: none; }
+/* plain final (a loss, a tie, or the win screen turned off): same stats and leaders, none of the celebration */
+.fn.plain .fn-title { animation: htRise .6s ease-out both; background: none; -webkit-text-fill-color: currentColor; color: var(--ink); filter: none; }
+.fn.plain .fn-team.win .fn-rays, .fn.plain .fn-team.win .fn-badge, .fn.plain canvas.fx { display: none; }
+.fn.plain .fn-team.win .fn-logowrap { transform: none; margin-bottom: 0; }
+.fn.plain .fn-team.win .fn-logo { animation: none; }
+.fn.plain .fn-team.win .fn-score { animation: none; text-shadow: none; }
+.fn.plain .fn-team.lose { opacity: .6; filter: none; }
 @media (prefers-reduced-motion: reduce) { .fn, .fn::after, .fn-title, .fn-kicker, .fn-team, .fn-rays, .fn-logo, .fn-score, .fn-badge, .fn-line { animation: none !important; } .fn canvas.fx { display: none; } }
 @media (prefers-reduced-motion: reduce) { .score.bump, .flagchip, .rz, .status-pill.live, .banner span.in { animation: none; } .flash.on { animation-duration: .01s; animation-delay: 0s; } }
 
@@ -567,7 +575,7 @@ a { color: var(--gold); }
           <button class="b" id="swapSides">Swap home / away sides</button>
           <button class="b" id="winBtn" type="button">Gators win screen</button>
         </div>
-        <p class="note" style="margin:0">The win screen takes over the display only when the game goes Final with Florida ahead. A loss or a tie keeps the normal Final board. Preview it any time by adding <code>?preview=final</code> to the display link.</p>
+        <p class="note" style="margin:0">Every Final takes over the display with the full-game stats and leaders. The win celebration (confetti, fireworks, &ldquo;Gators win!&rdquo;) plays only when Florida wins and this is On; a loss, a tie, or Off shows the same stats without it. Preview by adding <code>?preview=final</code> or <code>?preview=final-loss</code> to the display link.</p>
         <div class="err" id="cpErr"></div>
       </div>
 
@@ -1227,24 +1235,27 @@ import { firebaseConfig } from "./firebase-config.js";
   }
 
   function paintFinal(V, st) {
-    // only a Florida win gets the celebration; any other result leaves the normal Final board up
-    const F = V.FN, on = st.period === "FINAL" && st.winScreen !== false && st.score.uf > st.score.opp;
+    // every final gets the stats screen; only a Florida win (with the win screen on) gets the celebration
+    const F = V.FN, on = st.period === "FINAL";
+    const party = on && st.winScreen !== false && st.score.uf > st.score.opp;
     F.root.hidden = !on;
+    F.root.classList.toggle("plain", !party);
     if (!on) { F.entered = ""; if (F.fx) F.fx.stop(); return; }
     const lk = st.left, rk = st.right, lt = TEAMS[lk], rt = TEAMS[rk];
     const ls = st.score[lk], rs = st.score[rk];
     const winKey = ls > rs ? lk : rs > ls ? rk : "";
-    const W = winKey ? TEAMS[winKey] : null;
+    const winner = winKey ? TEAMS[winKey] : null, W = party ? winner : null;
+    const ot = st.periodLabel && /OT/.test(st.periodLabel);
     F.root.style.setProperty("--L1", getVar(lt.c1)); F.root.style.setProperty("--R1", getVar(rt.c1));
     F.root.style.setProperty("--LC2", getVar(lt.c2)); F.root.style.setProperty("--RC2", getVar(rt.c2));
     F.root.style.setProperty("--W1", getVar(W ? W.c1 : "var(--line)")); F.root.style.setProperty("--W2", getVar(W ? W.c2 : "var(--ink)"));
     F.root.style.setProperty("--wx", winKey === lk ? "18%" : winKey === rk ? "82%" : "50%");
-    F.kicker.textContent = "Final" + (st.periodLabel && /OT/.test(st.periodLabel) ? " / OT" : "") + (st.title ? " · " + st.title : "");
-    F.title.textContent = W ? W.mascot + " win!" : "Final";
+    F.kicker.textContent = W ? "Final" + (ot ? " / OT" : "") + (st.title ? " · " + st.title : "") : (st.title || sportOf(st).label);
+    F.title.textContent = W ? W.mascot + " win!" : "Final" + (ot ? " / OT" : "");
     F.ev.textContent = st.title || "";
-    F.sub.textContent = W ? W.school + " " + Math.max(ls, rs) + ", " + TEAMS[winKey === lk ? rk : lk].school + " " + Math.min(ls, rs) : (st.sub || "");
+    F.sub.textContent = winner ? winner.school + " " + Math.max(ls, rs) + ", " + TEAMS[winKey === lk ? rk : lk].school + " " + Math.min(ls, rs) : (st.sub || "");
 
-    const sig = [lk, rk, ls, rs].join("|");
+    const sig = [lk, rk, ls, rs, party].join("|");
     const fresh = F.entered !== sig;
     [[F.L, lk, lt, rk], [F.R, rk, rt, lk]].forEach(([P, key, t, other]) => {
       P.t.style.setProperty("--c2", t.c2);
@@ -1291,7 +1302,7 @@ import { firebaseConfig } from "./firebase-config.js";
     const hasStats = !!(sl && sr);
     F.empty.hidden = hasStats || !F.line.hidden;
     if (!hasStats && F.line.hidden) {
-      F.empty.innerHTML = ""; F.empty.append(el("b", "", W ? W.school : "What a game"), document.createTextNode(W ? "takes the win" : "All square at the final whistle"));
+      F.empty.innerHTML = ""; F.empty.append(el("b", "", W ? W.school : winner ? "Final" : "What a game"), document.createTextNode(W ? "takes the win" : winner ? "Stats on the way" : "All square at the final whistle"));
     }
     if (F.stats.dataset.sig !== ssig) {
       F.stats.dataset.sig = ssig; F.stats.innerHTML = "";
@@ -1311,8 +1322,9 @@ import { firebaseConfig } from "./firebase-config.js";
       fitStats(F);
     }
 
-    // celebration
+    // celebration: Florida wins only
     if (!F.fx) F.fx = Celebration(F.cv, F.root);
+    if (!party) { F.fx.stop(); F.entered = sig; return; }
     const cols = W ? [getVar(W.c1), getVar(W.c2), "#ffffff", getVar(W.c2)] : [getVar(lt.c2), getVar(rt.c2), "#ffffff"];
     if (fresh) F.fx.start(cols, winKey === lk ? 1920 * .2 : winKey === rk ? 1920 * .8 : 960);
     else F.fx.setColors(cols);
@@ -1335,9 +1347,16 @@ import { firebaseConfig } from "./firebase-config.js";
     }
   }
 
-  // ?preview=final shows the win screen with sample numbers, for rehearsing the end of the game
+  // ?preview=final shows the win screen with sample numbers, for rehearsing the end of the game;
+  // ?preview=final-loss shows the same numbers flipped, for the plain (no celebration) final
   const PREVIEW_FINAL = /[?&]preview=final\b/.test(location.search);
+  const PREVIEW_LOSS = /[?&]preview=final-loss\b/.test(location.search);
   function previewFinal(v) {
+    previewFinalWin(v);
+    if (PREVIEW_LOSS) [v.score, v.lines, v.records, v.ht.stats, v.ht.leaders].forEach(o => { const t = o.uf; o.uf = o.opp; o.opp = t; });
+    return v;
+  }
+  function previewFinalWin(v) {
     return Object.assign(v, {
       period: "FINAL", periodLabel: "", running: false, isLive: false, winScreen: true,
       records: { uf: "9-3", opp: "9-3" }, ranks: { uf: 14 }
