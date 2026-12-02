@@ -310,7 +310,7 @@ button, input, select { font: inherit; color: inherit; }
 .fn-team.r { animation-delay: .4s; }
 .fn-team.lose { opacity: .4; filter: grayscale(.85) brightness(.85); }
 .fn-team.win .fn-logowrap { transform: scale(1.3); margin-bottom: 20px; }
-.fn-logowrap { position: relative; width: 130px; height: 130px; display: grid; place-items: center; }
+.fn-logowrap { position: relative; min-width: 130px; min-height: 130px; display: grid; place-items: center; }
 .fn-rays { position: absolute; left: 50%; top: 50%; width: 420px; height: 420px; margin: -210px 0 0 -210px; border-radius: 50%; display: none;
   background: repeating-conic-gradient(color-mix(in srgb, var(--c2) 38%, transparent) 0 8deg, transparent 8deg 22deg);
   -webkit-mask: radial-gradient(closest-side, #000 25%, transparent 100%); mask: radial-gradient(closest-side, #000 25%, transparent 100%);
@@ -319,7 +319,7 @@ button, input, select { font: inherit; color: inherit; }
 @keyframes fnSpin { to { transform: rotate(360deg); } }
 .fn-logo { position: relative; width: 130px; height: 130px; object-fit: contain; filter: drop-shadow(0 10px 30px rgba(0,0,0,.55)); }
 .fn-logo[hidden] { display: none !important; }
-.fn-logo.uf { width: 190px; max-width: none; }
+.fn-logo.uf { width: 230px; height: 160px; max-width: none; }   /* the Gator head is wide, so it gets its own bigger box */
 .fn-team.win .fn-logo { animation: fnBob 2.4s ease-in-out infinite; }
 @keyframes fnBob { 0%,100% { transform: translateY(0) scale(1.05); } 50% { transform: translateY(-12px) scale(1.12); } }
 .fn-school { margin-top: 12px; font-size: 30px; font-weight: 600; letter-spacing: .22em; color: var(--c2); text-transform: uppercase; white-space: nowrap; }
@@ -357,7 +357,10 @@ button, input, select { font: inherit; color: inherit; }
 .fn-foot .ev { font-size: 36px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .fn-foot .sub { font: 500 22px var(--text); color: var(--ink-dim); letter-spacing: .04em; }
 .fn-foot .thx { font-size: 34px; font-weight: 800; letter-spacing: .2em; color: var(--W2); text-transform: uppercase; }
-.fn.plain::after { display: none; }
+/* plain final keeps a faint drift in the background: the stripes creep along and a dim light passes every so often */
+.fn.plain::before { animation: fnDrift 40s linear infinite; }
+@keyframes fnDrift { from { background-position: 0 0; } to { background-position: 507.6px 0; } }
+.fn.plain::after { background: linear-gradient(90deg, transparent, rgba(255,255,255,.035), transparent); animation: htSweep 14s ease-in-out infinite; }
 /* plain final (a loss, a tie, or the win screen turned off): same stats and leaders, none of the celebration */
 .fn.plain .fn-title { animation: htRise .6s ease-out both; background: none; -webkit-text-fill-color: currentColor; color: var(--ink); filter: none; }
 .fn.plain .fn-team.win .fn-rays, .fn.plain .fn-team.win .fn-badge, .fn.plain canvas.fx { display: none; }
@@ -365,7 +368,7 @@ button, input, select { font: inherit; color: inherit; }
 .fn.plain .fn-team.win .fn-logo { animation: none; }
 .fn.plain .fn-team.win .fn-score { animation: none; text-shadow: none; }
 .fn.plain .fn-team.lose { opacity: .6; filter: none; }
-@media (prefers-reduced-motion: reduce) { .fn, .fn::after, .fn-title, .fn-kicker, .fn-team, .fn-rays, .fn-logo, .fn-score, .fn-badge, .fn-line { animation: none !important; } .fn canvas.fx { display: none; } }
+@media (prefers-reduced-motion: reduce) { .fn, .fn::before, .fn::after, .fn-title, .fn-kicker, .fn-team, .fn-rays, .fn-logo, .fn-score, .fn-badge, .fn-line { animation: none !important; } .fn canvas.fx { display: none; } }
 @media (prefers-reduced-motion: reduce) { .score.bump, .flagchip, .rz, .status-pill.live, .banner span.in { animation: none; } .flash.on { animation-duration: .01s; animation-delay: 0s; } }
 
 /* ---------- BETWEEN-GAMES SLIDE: all three Gator teams ---------- */
