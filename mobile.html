@@ -470,7 +470,7 @@ body.portrait .fn-mascot { font-size: 60px; }
 body.portrait .fn-school { font-size: 26px; }
 body.portrait .fn-score { font-size: 170px; }
 body.portrait .fn-badge { right: 20px; } body.portrait .fn-team.r .fn-badge { left: 20px; }
-body.portrait .fn-mid { border: 0; border-top: 2px solid var(--line); justify-content: flex-start; padding: 34px 48px; }
+body.portrait .fn-mid { overflow: hidden; min-height: 0; border: 0; border-top: 2px solid var(--line); justify-content: flex-start; padding: 34px 48px; }
 body.portrait .fn .ht-stats { max-width: none; }
 
 /* between games: the three teams stacked */
@@ -1442,7 +1442,9 @@ import { firebaseConfig } from "./firebase-config.js";
     if (box === $("display")) {
       const vv = window.visualViewport;
       const w = Math.min(box.clientWidth || Infinity, window.innerWidth || Infinity, vv ? vv.width : Infinity);
-      const h = Math.min(box.clientHeight || Infinity, window.innerHeight || Infinity, vv ? vv.height : Infinity);
+      let svh = document.getElementById("svhProbe");   // iOS Safari: the height left when its toolbars are showing
+      if (!svh) { svh = document.createElement("div"); svh.id = "svhProbe"; svh.style.cssText = "position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none"; document.body.append(svh); }
+      const h = Math.min(box.clientHeight || Infinity, window.innerHeight || Infinity, vv ? vv.height : Infinity, svh.offsetHeight || Infinity);
       const portrait = h > w;
       if (document.body.classList.contains("portrait") !== portrait) { document.body.classList.toggle("portrait", portrait); if (mainV.HUB) mainV.HUB.sig = ""; requestAnimationFrame(render); }
       if (portrait) {   // phone held upright: 1080 wide, as tall as the screen
@@ -2026,6 +2028,7 @@ import { firebaseConfig } from "./firebase-config.js";
     TEAMS.opp = oppTeam(CG().opp);
     const v = view();
     paintStage(mainV, v); paintStage(prevV, v);
+    fitMids();
     // hold the screen blank until we know what it should show (board state synced, and in auto mode the schedules loaded),
     // so a refresh between games doesn't flash a scoreboard before the between-games slide
     const ready = boardSeen && (S.mode !== "auto" || AUTO !== undefined);
@@ -2129,12 +2132,24 @@ import { firebaseConfig } from "./firebase-config.js";
     requestAnimationFrame(resize);
     render();
   }
+  // phone upright on a short screen: shrink the halftime/final stat bars so every row fits above the footer
+  function fitMids() {
+    document.querySelectorAll("#display .ht-mid, #display .fn-mid").forEach(mid => {
+      const st = mid.querySelector(".ht-stats"); if (!st) return;
+      st.style.zoom = "";
+      if (!document.body.classList.contains("portrait") || !mid.offsetParent) return;
+      const over = mid.scrollHeight - mid.clientHeight, h = st.offsetHeight;
+      if (over > 0 && h) st.style.zoom = Math.max(.5, (h - over - 4) / h).toFixed(3);
+    });
+  }
   function resize() {
     if (!$("display").hidden) fitStage(mainV.stage, $("display"));
     if (!$("control").hidden) fitStage(prevV.stage, $("previewBox"));
+    fitMids();
   }
   window.addEventListener("hashchange", route);
   window.addEventListener("resize", resize);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
   if ("ResizeObserver" in window) new ResizeObserver(resize).observe($("previewBox"));
 
   // tick the clock; the control view auto-stops at 0:00
