@@ -358,7 +358,7 @@ button, input, select { font: inherit; color: inherit; }
 .fn-foot .sub { font: 500 22px var(--text); color: var(--ink-dim); letter-spacing: .04em; }
 .fn-foot .thx { font-size: 34px; font-weight: 800; letter-spacing: .2em; color: var(--W2); text-transform: uppercase; }
 /* plain final keeps a faint drift in the background: the stripes creep along and a dim light passes every so often */
-.fn.plain::before { animation: fnDrift 40s linear infinite; }
+.fn.plain::before { animation: fnDrift 60s linear infinite; }
 @keyframes fnDrift { from { background-position: 0 0; } to { background-position: 507.6px 0; } }
 .fn.plain::after { background: linear-gradient(90deg, transparent, rgba(255,255,255,.035), transparent); animation: htSweep 14s ease-in-out infinite; }
 /* plain final (a loss, a tie, or the win screen turned off): same stats and leaders, none of the celebration */
