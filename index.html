@@ -61,6 +61,7 @@ button, input, select { font: inherit; color: inherit; }
 
 .topbar { display: flex; align-items: center; justify-content: space-between; padding: 0 72px; border-bottom: 2px solid var(--line); position: relative; z-index: 1; }
 .event { flex: 1 1 0; min-width: 0; font-size: 54px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+.event > span { display: block; font-size: calc(1em * var(--titlefit, 1)); overflow: hidden; text-overflow: ellipsis; }
 .event small { display: block; font-size: calc(24px * var(--subfit, 1)); font-weight: 600; letter-spacing: .14em; color: var(--ink-dim); margin-top: -4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pillwrap { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .srcnote { font: 500 20px var(--text); color: var(--ink-dim); letter-spacing: .04em; min-height: 24px; white-space: nowrap; }
@@ -726,7 +727,12 @@ import { firebaseConfig } from "./firebase-config.js";
   function paintStage(V, st) {
     const lk = st.left, rk = st.right, lt = TEAMS[lk], rt = TEAMS[rk];
     V.stage.style.setProperty("--L1", getVar(lt.c1)); V.stage.style.setProperty("--R1", getVar(rt.c1));
-    V.evT.textContent = st.title;
+    if (V.evT.textContent !== st.title || V.evT.dataset.w !== String(V.evT.clientWidth)) {
+      V.evT.textContent = st.title; V.evT.style.setProperty("--titlefit", "1");
+      const room = V.evT.clientWidth, need = V.evT.scrollWidth;   // shrink (down to 60%) so the title never runs into the win-probability bar
+      if (room > 0 && need > room) V.evT.style.setProperty("--titlefit", Math.max(0.6, Math.floor(room / need * 100) / 100).toFixed(2));
+      V.evT.dataset.w = String(V.evT.clientWidth);
+    }
     if (V.evS.textContent !== st.sub || V.evS.dataset.w !== String(V.evS.clientWidth)) {
       V.evS.textContent = st.sub; V.evS.style.setProperty("--subfit", "1");
       const room = V.evS.clientWidth, need = V.evS.scrollWidth;   // shrink (down to 75%) before cutting off with "…"
